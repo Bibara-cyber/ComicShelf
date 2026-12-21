@@ -1,0 +1,2293 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1115" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>ComicShelf</title>
+  <link rel="icon" href="data:image/png;base64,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" />
+  <link rel="apple-touch-icon" href="data:image/png;base64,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" />
+  <style>
+:root {
+  --bg: #0f1115;
+  --card: #1a1d24;
+  --border: #2a2f3a;
+  --text: #f2f4f8;
+  --muted: #8b93a3;
+  --accent: #ffb020;
+  --accent-text: #1a1300;
+  --danger: #ff5d5d;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 16px;
+}
+
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+input, textarea { font: inherit; color: var(--text); }
+.muted { color: var(--muted); }
+
+/* ---------- Écran principal ---------- */
+#app { max-width: 720px; margin: 0 auto; min-height: 100dvh; padding-bottom: calc(150px + var(--safe-bottom)); }
+
+.top { padding: calc(var(--safe-top) + 14px) 16px 4px; position: sticky; top: 0; background: var(--bg); z-index: 5; }
+.top-line { display: flex; align-items: baseline; gap: 12px; }
+.top h1 { margin: 0; font-size: 30px; font-weight: 800; flex: 1; }
+.icon-btn { font-size: 26px; line-height: 1; padding: 4px 10px; border-radius: 10px; color: var(--muted); }
+.search {
+  width: 100%; margin: 10px 0 4px; padding: 11px 14px;
+  background: var(--card); border: 0; border-radius: 12px; outline: none;
+}
+
+.group-header {
+  display: flex; align-items: center; gap: 8px;
+  padding: 20px 16px 10px; font-size: 13px; font-weight: 800;
+  letter-spacing: 1.2px; text-transform: uppercase;
+}
+.group-header .dot { width: 10px; height: 10px; border-radius: 50%; }
+.group-header .name { flex: 1; }
+.group-header .count { color: var(--muted); font-weight: 400; letter-spacing: 0; }
+
+.series { margin: 8px 0 20px; }
+.series-title { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 0 16px 8px; }
+.series-title h3 { margin: 0; font-size: 17px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.series-title span { color: var(--muted); font-size: 13px; }
+.scroller { display: flex; gap: 10px; overflow-x: auto; padding: 0 16px 4px; scrollbar-width: none; }
+.scroller::-webkit-scrollbar { display: none; }
+.item { position: relative; flex: 0 0 104px; width: 104px; padding: 0; }
+.badge {
+  position: absolute; top: 6px; left: 6px; background: rgba(0, 0, 0, 0.75);
+  border-radius: 6px; padding: 2px 6px; font-size: 11px; font-weight: 700;
+}
+
+.cover {
+  position: relative; background: var(--card); border: 1px solid var(--border);
+  border-radius: 8px; overflow: hidden; aspect-ratio: 2 / 3; width: 100%;
+}
+.cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cover.contain img { object-fit: contain; }
+.cover-ph {
+  position: absolute; inset: 0; display: flex; flex-direction: column; gap: 6px;
+  align-items: center; justify-content: center; padding: 8px; text-align: center;
+}
+.cover-ph span { font-size: 26px; }
+.cover-ph small { color: var(--muted); font-size: 11px; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+
+.empty { text-align: center; padding: 70px 32px 0; }
+.empty .big { font-size: 48px; }
+.empty h2 { margin: 8px 0; font-size: 18px; }
+.empty p { color: var(--muted); font-size: 14px; margin: 0; }
+
+.fab {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: calc(76px + var(--safe-bottom)); z-index: 6;
+  background: var(--accent); color: var(--accent-text); font-weight: 800; font-size: 16px;
+  padding: 15px 28px; border-radius: 30px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.tabs {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 6;
+  display: flex; background: var(--card); border-top: 1px solid var(--border);
+  padding-bottom: var(--safe-bottom);
+}
+.tab { flex: 1; padding: 8px 0 10px; font-size: 12px; font-weight: 700; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.tab span { font-size: 22px; opacity: 0.5; }
+.tab.active { color: var(--accent); }
+.tab.active span { opacity: 1; }
+
+/* ---------- Calques ---------- */
+.overlay { position: fixed; inset: 0; z-index: 20; }
+
+.sheet { background: var(--bg); display: flex; flex-direction: column; }
+.sheet-bar {
+  display: grid; grid-template-columns: 90px 1fr 90px; align-items: center;
+  padding: calc(var(--safe-top) + 10px) 12px 10px; border-bottom: 1px solid var(--border);
+}
+.sheet-bar strong { text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.link { color: var(--accent); font-weight: 700; text-align: left; padding: 6px 4px; }
+.sheet-body { flex: 1; overflow-y: auto; padding: 16px 16px calc(40px + var(--safe-bottom)); max-width: 720px; width: 100%; margin: 0 auto; }
+
+.center { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding-top: 80px; color: var(--muted); }
+.spinner { width: 34px; height: 34px; border-radius: 50%; border: 4px solid var(--border); border-top-color: var(--accent); animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.banner { background: var(--card); border-radius: 12px; padding: 12px; margin-bottom: 12px; font-size: 14px; line-height: 1.4; }
+.banner.warn { border: 1px solid var(--accent); }
+.banner button { color: var(--accent); font-weight: 700; margin-top: 6px; padding: 0; }
+
+.form-cover { display: flex; justify-content: center; margin: 8px 0; }
+.form-cover .cover { width: 150px; }
+
+label.lbl { display: block; color: var(--muted); font-size: 13px; font-weight: 700; margin: 16px 0 6px; }
+.field { width: 100%; background: var(--card); border: 0; border-radius: 12px; padding: 12px 14px; outline: none; }
+
+.segment { display: flex; background: var(--card); border-radius: 12px; padding: 4px; }
+.segment button { flex: 1; padding: 10px 0; border-radius: 9px; font-weight: 700; color: var(--muted); }
+.segment button.on { background: var(--accent); color: var(--accent-text); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1px solid var(--border); border-radius: 20px; padding: 8px 16px; font-weight: 700; }
+.chip.on { color: #fff; }
+
+.meta { color: var(--muted); font-size: 12px; margin-top: 16px; }
+
+.btn-accent { background: var(--accent); color: var(--accent-text); font-weight: 800; border-radius: 12px; padding: 0 20px; }
+.btn-main { display: block; width: 100%; background: var(--accent); color: var(--accent-text); font-weight: 800; font-size: 16px; padding: 15px; border-radius: 14px; margin-top: 24px; }
+.btn-outline { display: block; width: 100%; border: 1px solid var(--border); font-weight: 700; padding: 14px; border-radius: 14px; margin-top: 10px; }
+.btn-danger { display: block; width: 100%; color: var(--danger); font-weight: 700; padding: 16px; margin-top: 4px; }
+
+/* ---------- Fiche d'un livre ---------- */
+.detail-cover { display: flex; flex-direction: column; align-items: center; margin: 8px 0 16px; gap: 8px; }
+.detail-cover .cover { width: 230px; }
+.detail-cover small { color: var(--muted); font-size: 12px; }
+.tags { display: flex; gap: 8px; justify-content: center; margin-bottom: 12px; }
+.tag { border-radius: 14px; padding: 5px 12px; font-weight: 800; font-size: 13px; color: #fff; background: var(--card); }
+.detail-title { text-align: center; font-size: 26px; font-weight: 800; margin: 0; }
+.detail-sub { text-align: center; color: var(--muted); margin: 4px 0 0; }
+.info { background: var(--card); border-radius: 14px; padding: 14px; margin-top: 20px; display: grid; gap: 8px; }
+.info div { display: flex; gap: 12px; font-size: 14px; }
+.info b { color: var(--muted); font-weight: 400; flex: 0 0 78px; }
+.info span { flex: 1; overflow-wrap: anywhere; }
+.desc h4 { margin: 20px 0 6px; font-size: 16px; }
+.desc p { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 0; }
+.desc p.clamp { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+.desc button { color: var(--accent); font-weight: 700; margin-top: 6px; padding: 0; }
+
+/* ---------- Zoom couverture ---------- */
+.zoom { background: rgba(0, 0, 0, 0.96); display: flex; align-items: center; justify-content: center; padding: 12px; z-index: 40; }
+.zoom img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+/* ---------- Scanner ---------- */
+.scan { background: #000; z-index: 30; }
+.scan video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.scan-frame {
+  position: absolute; left: 50%; top: 42%; width: 80%; max-width: 420px; height: 150px;
+  transform: translate(-50%, -50%); border: 3px solid var(--accent); border-radius: 16px;
+  background: rgba(255, 176, 32, 0.06); pointer-events: none;
+}
+.scan-top { position: absolute; top: calc(var(--safe-top) + 12px); left: 12px; right: 12px; display: flex; justify-content: space-between; gap: 8px; }
+.pill { background: rgba(0, 0, 0, 0.65); color: #fff; padding: 9px 16px; border-radius: 20px; font-weight: 700; font-size: 14px; }
+.scan-bottom { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 16px calc(16px + var(--safe-bottom)); background: rgba(15, 17, 21, 0.9); display: grid; gap: 10px; }
+.scan-hint { margin: 0; text-align: center; font-size: 14px; }
+.manual { display: flex; gap: 8px; }
+.manual input { flex: 1; background: var(--card); border: 0; border-radius: 12px; padding: 12px 14px; outline: none; min-width: 0; }
+.manual button { padding: 0 22px; }
+
+/* ---------- Menu & toast ---------- */
+.menu { background: rgba(0, 0, 0, 0.6); display: flex; align-items: flex-end; z-index: 35; }
+.menu-card { width: 100%; max-width: 720px; margin: 0 auto; background: var(--card); border-radius: 18px 18px 0 0; padding: 8px 8px calc(12px + var(--safe-bottom)); }
+.menu-item { display: block; width: 100%; text-align: left; padding: 16px; border-radius: 12px; font-weight: 600; }
+.menu-item:active { background: var(--border); }
+
+.toast {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(150px + var(--safe-bottom));
+  background: #fff; color: #111; padding: 10px 18px; border-radius: 20px; font-weight: 700; font-size: 14px; z-index: 50;
+  max-width: 90%; text-align: center;
+}
+
+/* ---------- Import, Drive, progression ---------- */
+.small { font-size: 13px; line-height: 1.5; }
+.menu-card { max-height: 88dvh; overflow-y: auto; }
+.prog-text { margin: 12px 12px 8px; font-weight: 600; }
+.bar { height: 8px; background: var(--border); border-radius: 4px; margin: 0 12px 8px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.2s; }
+
+.field-select { width: 100%; background: var(--card); border: 0; border-radius: 12px; padding: 12px 14px; color: var(--text); font: inherit; }
+.stats { background: var(--card); border-radius: 14px; padding: 14px; margin-top: 16px; display: grid; gap: 8px; font-size: 14px; }
+.stats div { display: flex; justify-content: space-between; gap: 12px; }
+.stats b { font-weight: 800; }
+.stats .ok b { color: #4ade80; }
+.stats .dup b { color: var(--accent); }
+.sample { margin: 16px 0 0; padding: 0 0 0 18px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.btn-main:disabled { opacity: 0.4; }
+
+details.help { margin-top: 24px; background: var(--card); border-radius: 14px; padding: 12px 14px; }
+details.help summary { cursor: pointer; font-weight: 700; }
+details.help ol { padding-left: 20px; line-height: 1.6; font-size: 14px; }
+details.help code { background: var(--bg); padding: 2px 6px; border-radius: 6px; word-break: break-all; }
+.check { display: flex; gap: 10px; align-items: center; margin-top: 20px; font-size: 14px; }
+.check input { width: 20px; height: 20px; accent-color: var(--accent); }
+.sample-title { margin: 18px 0 0; font-size: 14px; }
+
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header class="top">
+      <div class="top-line">
+        <h1 id="heading">Comics</h1>
+        <span id="total" class="muted"></span>
+        <button id="menu-btn" class="icon-btn" aria-label="Menu">⋯</button>
+      </div>
+      <input id="search" class="search" type="search" placeholder="Rechercher…" autocomplete="off" />
+    </header>
+
+    <main id="list"></main>
+
+    <button id="fab" class="fab">📷&nbsp; Scanner</button>
+
+    <nav class="tabs">
+      <button id="tab-comic" class="tab" data-tab="comic"><span>🦸</span>Comics</button>
+      <button id="tab-manga" class="tab" data-tab="manga"><span>🐉</span>Mangas</button>
+    </nav>
+  </div>
+
+  <!-- Scanner -->
+  <section id="scan" class="overlay scan" hidden>
+    <video id="video" playsinline muted></video>
+    <div class="scan-frame"></div>
+    <div class="scan-top">
+      <button id="scan-close" class="pill">✕ Fermer</button>
+      <button id="torch-btn" class="pill" hidden>🔦 Lampe</button>
+    </div>
+    <div class="scan-bottom">
+      <p id="scan-hint" class="scan-hint"></p>
+      <form id="manual-form" class="manual">
+        <input id="manual-isbn" inputmode="numeric" placeholder="Ou saisis l’ISBN à la main" autocomplete="off" />
+        <button type="submit" class="btn-accent">OK</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Formulaire d'ajout / modification -->
+  <section id="form" class="overlay sheet" hidden>
+    <div class="sheet-bar">
+      <button id="form-close" class="link">← Retour</button>
+      <strong id="form-title">Nouveau livre</strong>
+      <span></span>
+    </div>
+    <div id="form-body" class="sheet-body"></div>
+  </section>
+
+  <!-- Fiche d'un livre -->
+  <section id="detail" class="overlay sheet" hidden>
+    <div class="sheet-bar">
+      <button id="detail-close" class="link">← Retour</button>
+      <strong id="detail-title"></strong>
+      <span></span>
+    </div>
+    <div id="detail-body" class="sheet-body"></div>
+  </section>
+
+  <!-- Import d'un fichier : aperçu avant validation -->
+  <section id="imp" class="overlay sheet" hidden>
+    <div class="sheet-bar">
+      <button id="imp-close" class="link">← Annuler</button>
+      <strong>Importer un fichier</strong>
+      <span></span>
+    </div>
+    <div id="imp-body" class="sheet-body"></div>
+  </section>
+
+  <!-- Google Drive -->
+  <section id="drive" class="overlay sheet" hidden>
+    <div class="sheet-bar">
+      <button id="drive-close" class="link">← Retour</button>
+      <strong>Google Drive</strong>
+      <span></span>
+    </div>
+    <div class="sheet-body">
+      <p class="muted small">
+        Enregistre ta collection dans ton Google Drive (fichier <b>comicshelf-collection.json</b>) et
+        retrouve-la sur n’importe quel appareil. Seul ce fichier est accessible par l’app, pas le reste de ton Drive.
+      </p>
+
+      <label class="lbl" for="drive-client">Identifiant client Google (Client ID)</label>
+      <input id="drive-client" class="field" type="text" placeholder="123456789-abc….apps.googleusercontent.com" autocomplete="off" autocapitalize="off" spellcheck="false" />
+      <button id="drive-save-id" class="btn-outline" type="button">Enregistrer l’identifiant</button>
+
+      <button id="drive-up" class="btn-main" type="button">⬆️ Sauvegarder sur Google Drive</button>
+      <button id="drive-down" class="btn-outline" type="button">⬇️ Récupérer depuis Google Drive</button>
+      <p id="drive-status" class="meta"></p>
+
+      <details class="help">
+        <summary>Comment obtenir cet identifiant (une seule fois) ?</summary>
+        <ol>
+          <li>Va sur <b>console.cloud.google.com</b> et connecte-toi avec ton compte Google.</li>
+          <li>En haut, clique sur le sélecteur de projet, puis <b>Nouveau projet</b>. Nomme-le <b>ComicShelf</b> et crée-le.</li>
+          <li>Menu <b>API et services</b>, puis <b>Bibliothèque</b>. Cherche <b>Google Drive API</b> et clique sur <b>Activer</b>.</li>
+          <li>Menu <b>API et services</b>, puis <b>Écran de consentement OAuth</b> (ou « Google Auth Platform »). Choisis le type <b>Externe</b>, nom d’appli <b>ComicShelf</b>, ton e-mail aux deux endroits demandés.</li>
+          <li>Dans <b>Public</b> (ou « Utilisateurs test »), ajoute <b>ton adresse Gmail</b> comme utilisateur test.</li>
+          <li>Menu <b>Identifiants</b> (ou « Clients »), puis <b>Créer</b> un <b>ID client OAuth</b>, type <b>Application Web</b>.</li>
+          <li>Dans <b>Origines JavaScript autorisées</b>, ajoute l’adresse de ton site <b>sans rien après .io</b> : <code id="origin-hint"></code></li>
+          <li>Valide, copie l’<b>ID client</b> affiché et colle-le ci-dessus.</li>
+        </ol>
+        <p class="muted small">Au premier essai, Google affichera « application non validée » : c’est normal pour un usage personnel. Choisis « Paramètres avancés », puis « Accéder à ComicShelf ».</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- Progression -->
+  <section id="prog" class="overlay menu" hidden>
+    <div class="menu-card">
+      <p id="prog-text" class="prog-text"></p>
+      <div class="bar"><i id="prog-bar"></i></div>
+      <button id="prog-cancel" class="menu-item muted">Arrêter</button>
+    </div>
+  </section>
+
+  <!-- Couverture en grand -->
+  <section id="zoom" class="overlay zoom" hidden></section>
+
+  <!-- Menu -->
+  <section id="menu" class="overlay menu" hidden>
+    <div class="menu-card">
+      <button id="install-btn" class="menu-item" hidden>📲 Installer l’app sur l’écran d’accueil</button>
+      <button id="manual-add-btn" class="menu-item">✏️ Ajouter un livre à la main</button>
+      <button id="import-btn" class="menu-item">📂 Importer un fichier existant</button>
+      <button id="export-btn" class="menu-item">💾 Sauvegarder en fichier</button>
+      <button id="drive-btn" class="menu-item">☁️ Google Drive</button>
+      <button id="dedupe-btn" class="menu-item">🧹 Supprimer les doublons</button>
+      <button id="enrich-btn" class="menu-item">🖼️ Compléter couvertures et infos</button>
+      <button id="menu-close" class="menu-item muted">Fermer</button>
+      <input id="import-file" type="file" accept=".json,.csv,.tsv,.txt,application/json,text/csv,text/plain" hidden />
+    </div>
+  </section>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script type="module">
+/* ===== types ===== */
+const COMIC_UNIVERSES = ['DC', 'Marvel', 'Image', 'Dark Horse', 'Autre'];
+
+const UNIVERSE_COLORS = {
+  DC: '#2f6bff',
+  Marvel: '#e23636',
+  Image: '#16a34a',
+  'Dark Horse': '#9333ea',
+  Autre: '#64748b',
+};
+
+function universeColor(universe) {
+  return UNIVERSE_COLORS[universe] || UNIVERSE_COLORS.Autre;
+}
+
+
+/* ===== isbn ===== */
+/** Retire tout sauf les chiffres et le X final (ISBN-10) */
+function cleanIsbn(raw) {
+  return String(raw).replace(/[^0-9Xx]/g, '').toUpperCase();
+}
+
+function isValidIsbn13(s) {
+  if (!/^\d{13}$/.test(s)) return false;
+  if (!s.startsWith('978') && !s.startsWith('979')) return false;
+  let sum = 0;
+  for (let i = 0; i < 12; i++) sum += Number(s[i]) * (i % 2 === 0 ? 1 : 3);
+  return (10 - (sum % 10)) % 10 === Number(s[12]);
+}
+
+function isValidIsbn10(s) {
+  if (!/^\d{9}[\dX]$/.test(s)) return false;
+  let sum = 0;
+  for (let i = 0; i < 10; i++) {
+    const v = s[i] === 'X' ? 10 : Number(s[i]);
+    sum += v * (10 - i);
+  }
+  return sum % 11 === 0;
+}
+
+function isbn10to13(s) {
+  const core = '978' + s.slice(0, 9);
+  let sum = 0;
+  for (let i = 0; i < 12; i++) sum += Number(core[i]) * (i % 2 === 0 ? 1 : 3);
+  return core + String((10 - (sum % 10)) % 10);
+}
+
+/** Renvoie un ISBN-13 valide, ou null si l'entrée n'est pas un ISBN */
+function toIsbn13(raw) {
+  const s = cleanIsbn(raw);
+  if (s.length === 13 && isValidIsbn13(s)) return s;
+  if (s.length === 10 && isValidIsbn10(s)) return isbn10to13(s);
+  return null;
+}
+
+
+/* ===== classify ===== */
+/**
+ * Détection automatique : l'utilisateur peut toujours corriger sur l'écran de validation.
+ */
+
+const MANGA_PUBLISHERS = [
+  'kana', 'kurokawa', 'ki-oon', 'kioon', 'pika', 'kazé', 'kaze', 'crunchyroll',
+  'tonkam', 'akata', 'meian', 'mangetsu', 'doki-doki', 'soleil manga',
+  'panini manga', 'glénat manga', 'glenat manga', 'shueisha', 'kodansha',
+  'shogakukan', 'viz', 'vega', 'nobi nobi', 'omaké', 'omake', 'taifu',
+  'black box', 'isan manga', 'delcourt/tonkam', 'noeve grafx', 'kbooks',
+];
+
+const COMIC_PUBLISHERS = [
+  'urban comics', 'panini comics', 'marvel', 'dc comics', 'dc ', 'image comics',
+  'dark horse', 'semic', 'delcourt comics', 'hi comics', 'huginn', 'vertigo',
+  'idw', 'boom', 'dynamite', 'titan comics',
+];
+
+const DC_WORDS = [
+  'batman', 'superman', 'wonder woman', 'aquaman', 'green lantern', 'justice league',
+  'joker', 'harley quinn', 'teen titans', 'watchmen', 'sandman', 'nightwing',
+  'catwoman', 'suicide squad', 'flash', 'robin', 'supergirl', 'shazam', 'gotham',
+  'swamp thing', 'green arrow', 'cyborg', 'doomsday', 'dceased',
+];
+
+const MARVEL_WORDS = [
+  'spider-man', 'spiderman', 'x-men', 'avengers', 'iron man', 'captain america',
+  'thor', 'hulk', 'daredevil', 'wolverine', 'deadpool', 'fantastic four',
+  'quatre fantastiques', 'gardiens de la galaxie', 'guardians of the galaxy',
+  'black panther', 'venom', 'punisher', 'doctor strange', 'thanos', 'ms. marvel',
+  'miles morales', 'ghost rider', 'moon knight', 'secret wars', 'civil war',
+  'infinity gauntlet', 'carnage', 'loki', 'eternals',
+];
+
+// Grandes sagas de mangas (forme "comparable", cherchées comme mots entiers dans le titre)
+const MANGA_WORDS = [
+  'dragon ball', 'one piece', 'naruto', 'bleach', 'berserk', 'death note', 'fairy tail',
+  'hunter x hunter', 'attack on titan', 'l attaque des titans', 'my hero academia',
+  'demon slayer', 'kimetsu no yaiba', 'jujutsu kaisen', 'chainsaw man', 'fullmetal alchemist',
+  'one punch man', 'tokyo ghoul', 'vagabond', 'slam dunk', 'city hunter', 'saint seiya',
+  'blue lock', 'spy x family', 'vinland saga', '20th century boys', 'akira', 'initial d',
+  'kenshin', 'sailor moon', 'tokyo revengers', 'haikyu', 'black clover', 'dr stone',
+  'the promised neverland', 'golden kamuy', 'dorohedoro', 'solo leveling', 'gantz',
+  'hokuto no ken', 'ken le survivant', 'detective conan', 'conan', 'fruits basket',
+  'cardcaptor sakura', 'ranma', 'nausicaa', 'sakamoto days', 'dandadan', 'kaiju n 8',
+  'oshi no ko', 'frieren', 'mashle', 'bakuman', 'gto', 'monster', 'pluto', 'blame',
+];
+
+function has(text, list) {
+  return list.some((w) => text.includes(w));
+}
+
+function hasWord(title, list) {
+  const t = ` ${norm(title)} `;
+  return list.some((w) => t.includes(` ${w} `));
+}
+
+/** Renvoie 'comic' ou 'manga' */
+function guessType(publisher, title, categories) {
+  const p = (publisher + ' ').toLowerCase();
+  const t = title.toLowerCase();
+  const cats = (categories || []).join(' ').toLowerCase();
+
+  if (has(p, MANGA_PUBLISHERS)) return 'manga';
+  if (has(p, COMIC_PUBLISHERS)) return 'comic';
+  if (cats.includes('manga') || t.includes('manga')) return 'manga';
+  if (has(t, DC_WORDS) || has(t, MARVEL_WORDS)) return 'comic';
+  if (hasWord(title, MANGA_WORDS)) return 'manga';
+  return 'comic';
+}
+
+function guessUniverse(publisher, title, description) {
+  const p = (publisher + ' ').toLowerCase();
+  const text = `${title} ${description}`.toLowerCase();
+
+  if (p.includes('urban comics') || p.startsWith('dc') || p.includes('vertigo')) return 'DC';
+  if (p.includes('panini comics') || p.includes('marvel')) return 'Marvel';
+  if (p.includes('image')) return 'Image';
+  if (p.includes('dark horse')) return 'Dark Horse';
+
+  const dc = has(text, DC_WORDS);
+  const marvel = has(text, MARVEL_WORDS);
+  if (dc && !marvel) return 'DC';
+  if (marvel && !dc) return 'Marvel';
+  return 'Autre';
+}
+
+const VOLUME_RE = /(?:^|[\s,\-–:(])(?:tome|vol(?:ume)?\.?|n°|no\.|#|T(?=\d))\s*0*(\d+)\b/i;
+const EDITION_RE =
+  /[-–:,]?\s*(?:édition|edition|éd\.)\s+(?:originale|spéciale|speciale|limitée|limitee|collector|deluxe|perfect|intégrale|integrale|reliée|relie)(?![a-zA-Zà-ÿ])/gi;
+
+function tidy(s) {
+  return s
+    .replace(EDITION_RE, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/^[\s,\-–:()]+|[\s,\-–:()]+$/g, '')
+    .trim();
+}
+
+/** Sépare "One Piece - Édition originale - Tome 1" en { series, volume, subtitle } */
+function parseTitle(title, subtitle) {
+  const full = subtitle ? `${title} - ${subtitle}` : title;
+  const m = VOLUME_RE.exec(full);
+
+  if (m) {
+    const before = full.slice(0, m.index);
+    const after = full.slice(m.index + m[0].length);
+    return {
+      series: tidy(before) || tidy(title),
+      volume: Number(m[1]),
+      subtitle: tidy(after),
+    };
+  }
+
+  // "One Piece 12" : nombre isolé en fin de titre
+  const trailing = /^(.*\D)\s+(\d{1,3})$/.exec(tidy(full));
+  if (trailing && Number(trailing[2]) <= 200) {
+    return { series: tidy(trailing[1]), volume: Number(trailing[2]), subtitle: '' };
+  }
+
+  return { series: tidy(title), volume: null, subtitle: tidy(subtitle || '') };
+}
+
+/** Version "comparable" d'un texte : sans accents, minuscules, sans ponctuation */
+function norm(s) {
+  return String(s || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+
+/* ===== lookup ===== */
+
+const TIMEOUT_MS = 10000;
+
+async function getJson(url, retry = true) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  try {
+    const res = await fetch(url, { signal: ctrl.signal });
+    if (res.status === 429 && retry) {
+      // trop de requêtes d'un coup : on patiente un peu puis on réessaie une fois
+      await new Promise((r) => setTimeout(r, 1500));
+      return await getJson(url, false);
+    }
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function https(url) {
+  if (!url) return '';
+  return url.replace(/^http:\/\//, 'https://').replace('&edge=curl', '');
+}
+
+function build(isbn, raw) {
+  const publisher = raw.publisher || '';
+  const parsed = parseTitle(raw.title, raw.subtitle);
+  const type = guessType(publisher, raw.title, raw.categories || []);
+  const description = raw.description || '';
+  return {
+    isbn,
+    type,
+    title: raw.subtitle ? `${raw.title} - ${raw.subtitle}` : raw.title,
+    series: parsed.series,
+    volume: parsed.volume,
+    subtitle: parsed.subtitle,
+    universe: type === 'comic' ? guessUniverse(publisher, raw.title, description) : '',
+    publisher,
+    authors: raw.authors || [],
+    publishedDate: raw.publishedDate || '',
+    description,
+    cover: raw.cover || '',
+  };
+}
+
+function googleDraft(v, isbn) {
+  const links = v.imageLinks || {};
+  const cover = https(links.large || links.medium || links.thumbnail || links.smallThumbnail);
+  return build(isbn, {
+    title: v.title,
+    subtitle: v.subtitle,
+    authors: v.authors,
+    publisher: v.publisher,
+    publishedDate: v.publishedDate,
+    description: v.description,
+    categories: v.categories,
+    cover,
+  });
+}
+
+async function fromGoogleBooks(isbn) {
+  const data = await getJson(
+    `https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}&maxResults=1`,
+  );
+  const v = data && data.items && data.items[0] && data.items[0].volumeInfo;
+  if (!v || !v.title) return null;
+  return googleDraft(v, isbn);
+}
+
+async function fromOpenLibrary(isbn) {
+  const data = await getJson(
+    `https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`,
+  );
+  const v = data && data[`ISBN:${isbn}`];
+  if (!v || !v.title) return null;
+
+  return build(isbn, {
+    title: v.title,
+    subtitle: v.subtitle,
+    authors: (v.authors || []).map((a) => a.name),
+    publisher: v.publishers && v.publishers[0] && v.publishers[0].name,
+    publishedDate: v.publish_date,
+    categories: (v.subjects || []).map((s) => s.name),
+    cover: https(v.cover && (v.cover.large || v.cover.medium)),
+  });
+}
+
+/** Cherche un livre par ISBN-13 : Google Books d'abord, Open Library en secours. */
+async function lookupIsbn(isbn) {
+  let result = await fromGoogleBooks(isbn);
+  if (!result) {
+    result = await fromOpenLibrary(isbn);
+  } else if (!result.cover) {
+    const ol = await fromOpenLibrary(isbn);
+    if (ol && ol.cover) result = { ...result, cover: ol.cover };
+  }
+
+  if (result && !result.cover) {
+    // Dernier recours : service de couvertures d'Open Library
+    result = {
+      ...result,
+      cover: `https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg?default=false`,
+    };
+  }
+  return result;
+}
+
+/**
+ * Pour les livres sans ISBN : recherche par titre. On n'accepte un résultat que si la série
+ * ET le numéro de tome correspondent exactement, pour ne jamais mettre la couverture d'un autre livre.
+ */
+async function searchByTitle(series, volume) {
+  const hasVol = volume !== null && volume !== undefined;
+  const q = hasVol ? `${series} ${volume}` : series;
+  const data = await getJson(
+    `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent('intitle:' + q)}&maxResults=8&printType=books`,
+  );
+  const wanted = norm(series);
+  for (const item of (data && data.items) || []) {
+    const v = item.volumeInfo;
+    if (!v || !v.title) continue;
+    const ids = v.industryIdentifiers || [];
+    const id13 = (ids.find((i) => i.type === 'ISBN_13') || {}).identifier || '';
+    const d = googleDraft(v, id13);
+    if (norm(d.series) !== wanted) continue;
+    if ((hasVol ? volume : null) !== (d.volume === undefined ? null : d.volume)) continue;
+    if (!d.cover) continue;
+    return d;
+  }
+  return null;
+}
+
+
+/* ===== group ===== */
+
+function byVolume(a, b) {
+  if (a.volume === null && b.volume !== null) return 1;
+  if (a.volume !== null && b.volume === null) return -1;
+  if (a.volume !== null && b.volume !== null && a.volume !== b.volume) return a.volume - b.volume;
+  return a.title.localeCompare(b.title, 'fr');
+}
+
+function seriesRows(books, prefix) {
+  const map = new Map();
+  for (const b of books) {
+    const key = (b.series || b.title).trim().toLowerCase();
+    if (!map.has(key)) map.set(key, []);
+    map.get(key).push(b);
+  }
+  return [...map.entries()]
+    .sort(([a], [b]) => a.localeCompare(b, 'fr'))
+    .map(([key, list]) => ({
+      kind: 'series',
+      key: `${prefix}:${key}`,
+      series: list[0].series || list[0].title,
+      books: [...list].sort(byVolume),
+    }));
+}
+
+/**
+ * Comics : un bloc par univers (DC, Marvel...), puis une ligne par série.
+ * Mangas : une ligne par saga (Dragon Ball, One Piece...).
+ */
+function buildRows(all, type, query) {
+  const q = (query || '').trim().toLowerCase();
+  const books = all.filter(
+    (b) =>
+      b.type === type &&
+      (!q ||
+        b.title.toLowerCase().includes(q) ||
+        b.series.toLowerCase().includes(q) ||
+        b.isbn.includes(q)),
+  );
+
+  if (type === 'manga') return seriesRows(books, 'manga');
+
+  const rows = [];
+  const universes = [
+    ...COMIC_UNIVERSES,
+    // univers hors liste (au cas où des données importées en contiendraient)
+    ...[...new Set(books.map((b) => b.universe))].filter(
+      (u) => u && !COMIC_UNIVERSES.includes(u),
+    ),
+  ];
+
+  for (const u of universes) {
+    const inUniverse = books.filter((b) => (b.universe || 'Autre') === u);
+    if (inUniverse.length === 0) continue;
+    rows.push({ kind: 'header', key: `h:${u}`, title: u, count: inUniverse.length });
+    rows.push(...seriesRows(inUniverse, u));
+  }
+  return rows;
+}
+
+
+/* ===== store ===== */
+const KEY = 'comicshelf:books:v1';
+
+function loadBooks() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    const data = raw ? JSON.parse(raw) : [];
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Renvoie false si le navigateur a refusé d'enregistrer (stockage plein ou bloqué) */
+function saveBooks(books) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(books));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function newId() {
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+
+/* ===== importer ===== */
+
+/* ------------------------------------------------------------------ */
+/* Lecture d'un fichier (JSON, CSV, TXT)                               */
+/* ------------------------------------------------------------------ */
+
+/** UTF-8 d'abord, sinon Windows-1252 (cas fréquent des CSV exportés depuis Excel en français) */
+function decodeBytes(buf) {
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(buf);
+  } catch {
+    return new TextDecoder('windows-1252').decode(buf);
+  }
+}
+
+function splitDelimited(text, delim) {
+  const rows = [];
+  let row = [];
+  let cur = '';
+  let inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQuotes) {
+      if (c === '"') {
+        if (text[i + 1] === '"') {
+          cur += '"';
+          i++;
+        } else inQuotes = false;
+      } else cur += c;
+    } else if (c === '"') inQuotes = true;
+    else if (c === delim) {
+      row.push(cur);
+      cur = '';
+    } else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(cur);
+      cur = '';
+      rows.push(row);
+      row = [];
+    } else cur += c;
+  }
+  if (cur !== '' || row.length) {
+    row.push(cur);
+    rows.push(row);
+  }
+  return rows.filter((r) => r.some((x) => x.trim() !== ''));
+}
+
+/** Choisit ; , ou tabulation si la plupart des premières lignes ont le même nombre de séparateurs */
+function detectDelimiter(text) {
+  const lines = text.split(/\r?\n/).filter((l) => l.trim()).slice(0, 10);
+  let best = null;
+  let bestCount = 0;
+  for (const d of [';', '\t', ',']) {
+    const counts = lines.map((l) => l.split(d).length - 1);
+    const first = counts[0];
+    if (first === 0) continue;
+    const same = counts.filter((c) => c === first).length;
+    if (same / counts.length >= 0.8 && first > bestCount) {
+      best = d;
+      bestCount = first;
+    }
+  }
+  return best;
+}
+
+const HEADER_RE =
+  /^(titre|title|nom|name|serie|series|saga|tome|volume|vol|numero|num|n|no|isbn|isbn13|isbn 13|isbn10|ean|editeur|publisher|auteur|auteurs|author|univers|universe|type|genre|categorie|couverture|cover|resume|description|sous titre|subtitle)( .*)?$/;
+
+function flat(v) {
+  if (v === null || v === undefined) return '';
+  if (Array.isArray(v)) return v.join(', ');
+  if (typeof v === 'object') return '';
+  return String(v);
+}
+
+/** Renvoie { columns: string[], rows: string[][] } ; lève une erreur si le fichier est illisible */
+function parseFile(name, text) {
+  const t = text.replace(/^\uFEFF/, '').trim();
+  if (!t) throw new Error('vide');
+
+  if (t[0] === '[' || t[0] === '{') {
+    let data = JSON.parse(t);
+    if (!Array.isArray(data)) {
+      data = Array.isArray(data.books) ? data.books : Object.values(data).find(Array.isArray);
+    }
+    if (!Array.isArray(data)) throw new Error('json');
+    const objs = data.map((x) => (x && typeof x === 'object' ? x : { Ligne: String(x) }));
+    const columns = [];
+    for (const o of objs) for (const k of Object.keys(o)) if (!columns.includes(k)) columns.push(k);
+    return { columns, rows: objs.map((o) => columns.map((k) => flat(o[k]))) };
+  }
+
+  const delim = detectDelimiter(t);
+  if (!delim) {
+    const lines = t.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    return { columns: ['Ligne'], rows: lines.map((l) => [l]) };
+  }
+
+  let rows = splitDelimited(t, delim);
+  const width = Math.max(...rows.map((r) => r.length));
+  const hasHeader = rows[0].some((c) => HEADER_RE.test(norm(c)));
+  let columns;
+  if (hasHeader) {
+    columns = Array.from({ length: width }, (_, i) => (rows[0][i] || '').trim() || `Colonne ${i + 1}`);
+    rows = rows.slice(1);
+  } else {
+    columns = Array.from({ length: width }, (_, i) => `Colonne ${i + 1}`);
+  }
+  return { columns, rows: rows.map((r) => columns.map((_, i) => (r[i] || '').trim())) };
+}
+
+/* ------------------------------------------------------------------ */
+/* Reconnaissance des colonnes                                         */
+/* ------------------------------------------------------------------ */
+
+const FIELD_RULES = [
+  ['isbn', /isbn|^ean|code barre/],
+  ['subtitle', /sous titre|subtitle|titre du tome|titre tome/],
+  ['volume', /^(tome|volume|vol|numero|num|n|no|number|issue|t)( |$)/],
+  ['publisher', /editeur|editor|publisher|maison d edition/],
+  ['universe', /univers|universe|marque|label/],
+  ['type', /^(type|genre|categorie|format)( |$)/],
+  ['cover', /couverture|cover|image|jaquette|thumbnail/],
+  ['authors', /auteur|author|createur|scenar|dessin/],
+  ['description', /resume|description|synopsis/],
+  ['publishedDate', /parution|date|published|annee/],
+  ['series', /^(serie|series|saga)( |$)/],
+  ['series', /titre|title|nom|name|livre|album/],
+];
+
+function guessMapping(columns) {
+  const mapping = {};
+  const used = new Set();
+  const names = columns.map(norm);
+  for (const [field, re] of FIELD_RULES) {
+    if (mapping[field] !== undefined) continue;
+    const idx = names.findIndex((n, i) => !used.has(i) && re.test(n));
+    if (idx >= 0) {
+      mapping[field] = idx;
+      used.add(idx);
+    }
+  }
+  if (mapping.series === undefined) {
+    const idx = names.findIndex((_, i) => !used.has(i));
+    if (idx >= 0) mapping.series = idx;
+  }
+  return mapping;
+}
+
+/* ------------------------------------------------------------------ */
+/* Lignes -> livres                                                    */
+/* ------------------------------------------------------------------ */
+
+const ISBN_IN_TEXT = /(?<!\d)(?:97[89](?:[- ]?\d){10}(?!\d)|\d{9}[\dXx](?![\dXx]))/;
+
+function firstNumber(v) {
+  const m = /\d+/.exec(v);
+  return m ? Number(m[0]) : null;
+}
+
+function rowsToBooks(rows, mapping) {
+  const books = [];
+  let invalid = 0;
+  const get = (row, f) => {
+    const i = mapping[f];
+    return i === undefined || i < 0 ? '' : String(row[i] === undefined ? '' : row[i]).trim();
+  };
+
+  for (const row of rows) {
+    let raw = get(row, 'series');
+    let isbn = toIsbn13(get(row, 'isbn')) || '';
+    if (!isbn) {
+      const m = ISBN_IN_TEXT.exec(raw);
+      const cand = m ? toIsbn13(m[0]) : null;
+      if (cand) {
+        isbn = cand;
+        raw = raw.replace(m[0], ' ').replace(/\s{2,}/g, ' ').trim();
+      }
+    }
+    if (!raw && !isbn) {
+      invalid++;
+      continue;
+    }
+
+    const publisher = get(row, 'publisher');
+    const typeWords = norm(get(row, 'type')).split(' ');
+    const pending = !raw; // on ne connaît que l'ISBN : le titre sera cherché sur Internet
+
+    let series;
+    let volume;
+    let subtitle = get(row, 'subtitle');
+    if (pending) {
+      series = 'À identifier';
+      volume = null;
+    } else {
+      const parsed = parseTitle(raw);
+      const volCell = firstNumber(get(row, 'volume'));
+      series = parsed.series || raw;
+      volume = volCell !== null ? volCell : parsed.volume;
+      subtitle = subtitle || parsed.subtitle;
+    }
+
+    let type;
+    if (typeWords.includes('manga') || typeWords.includes('mangas')) type = 'manga';
+    else if (typeWords.some((w) => ['comic', 'comics', 'bd', 'bande'].includes(w))) type = 'comic';
+    else type = guessType(publisher, raw || '', []);
+
+    let universe = '';
+    if (type === 'comic') {
+      const uCell = get(row, 'universe');
+      universe = COMIC_UNIVERSES.find((u) => norm(u) === norm(uCell)) || '';
+      if (!universe) universe = guessUniverse(uCell || publisher, series, '');
+    }
+
+    books.push({
+      isbn,
+      type,
+      title: raw || (isbn ? `ISBN ${isbn}` : series),
+      series,
+      volume,
+      subtitle,
+      universe,
+      publisher,
+      authors: get(row, 'authors') ? get(row, 'authors').split(/\s*[;&]\s*/).filter(Boolean) : [],
+      publishedDate: get(row, 'publishedDate'),
+      description: get(row, 'description'),
+      cover: get(row, 'cover'),
+      pending,
+    });
+  }
+  return { books, invalid };
+}
+
+/* ------------------------------------------------------------------ */
+/* Doublons                                                            */
+/* ------------------------------------------------------------------ */
+
+function keysOf(b) {
+  const isbn = toIsbn13(b.isbn || '') || '';
+  const sv = b.pending || !b.series ? '' : `${norm(b.series)}|${b.volume === null || b.volume === undefined ? '' : b.volume}`;
+  return { isbn, sv };
+}
+
+/**
+ * Deux livres sont des doublons si :
+ *  - ils ont le même ISBN, ou
+ *  - ils ont la même série + le même tome ET au moins l'un des deux n'a pas d'ISBN.
+ * Deux ISBN différents = deux éditions différentes : ce ne sont PAS des doublons.
+ */
+function makeIndex() {
+  const byIsbn = new Map();
+  const bySv = new Map();
+  return {
+    find(b) {
+      const k = keysOf(b);
+      if (k.isbn && byIsbn.has(k.isbn)) return byIsbn.get(k.isbn);
+      if (k.sv) {
+        for (const o of bySv.get(k.sv) || []) {
+          if (!k.isbn || !keysOf(o).isbn) return o;
+        }
+      }
+      return null;
+    },
+    add(b) {
+      const k = keysOf(b);
+      if (k.isbn && !byIsbn.has(k.isbn)) byIsbn.set(k.isbn, b);
+      if (k.sv) {
+        if (!bySv.has(k.sv)) bySv.set(k.sv, []);
+        bySv.get(k.sv).push(b);
+      }
+    },
+  };
+}
+
+/** Compare les livres du fichier à ta collection et entre eux */
+function planImport(existing, incoming) {
+  const idx = makeIndex();
+  const existingSet = new Set(existing);
+  existing.forEach((b) => idx.add(b));
+  const fresh = [];
+  const dupExisting = [];
+  const dupInFile = [];
+  for (const b of incoming) {
+    const match = idx.find(b);
+    if (match) (existingSet.has(match) ? dupExisting : dupInFile).push({ book: b, match });
+    else {
+      fresh.push(b);
+      idx.add(b);
+    }
+  }
+  return { fresh, dupExisting, dupInFile };
+}
+
+/** Retire les doublons déjà présents dans la collection (on garde la fiche la plus complète) */
+function dedupeBooks(books) {
+  const score = (b) =>
+    (b.cover ? 4 : 0) + (b.description ? 2 : 0) + ((b.authors || []).length ? 1 : 0) + (b.pending ? -5 : 0);
+  const order = [...books].sort((a, b) => score(b) - score(a) || (a.addedAt || 0) - (b.addedAt || 0));
+  const idx = makeIndex();
+  const kept = new Set();
+  const removed = [];
+  for (const b of order) {
+    const match = idx.find(b);
+    if (match) removed.push({ book: b, keeper: match });
+    else {
+      idx.add(b);
+      kept.add(b);
+    }
+  }
+  return { kept: books.filter((b) => kept.has(b)), removed };
+}
+
+/** Complète les champs vides de `target` avec ceux de `src`. Renvoie null si rien n'a changé. */
+function fillMissing(target, src) {
+  const out = { ...target };
+  let changed = false;
+  for (const k of ['cover', 'publisher', 'description', 'publishedDate', 'subtitle', 'isbn']) {
+    if (!out[k] && src[k]) {
+      out[k] = src[k];
+      changed = true;
+    }
+  }
+  if (!(out.authors || []).length && (src.authors || []).length) {
+    out.authors = src.authors;
+    changed = true;
+  }
+  return changed ? out : null;
+}
+
+
+/* ===== drive ===== */
+// Sauvegarde dans Google Drive. Portée "drive.file" : l'app ne voit QUE le fichier qu'elle a créé elle-même.
+const SCOPE = 'https://www.googleapis.com/auth/drive.file';
+const FILE_NAME = 'comicshelf-collection.json';
+
+let gisPromise = null;
+
+function loadGoogle() {
+  if (!gisPromise) {
+    gisPromise = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://accounts.google.com/gsi/client';
+      s.onload = resolve;
+      s.onerror = () => {
+        gisPromise = null;
+        reject(new Error('Impossible de joindre Google (vérifie ta connexion).'));
+      };
+      document.head.append(s);
+    });
+  }
+  return gisPromise;
+}
+
+async function getToken(clientId) {
+  await loadGoogle();
+  return new Promise((resolve, reject) => {
+    const client = window.google.accounts.oauth2.initTokenClient({
+      client_id: clientId,
+      scope: SCOPE,
+      callback: (r) => {
+        if (r.error) reject(new Error(r.error_description || r.error));
+        else resolve(r.access_token);
+      },
+      error_callback: (e) => {
+        reject(new Error(e && e.type === 'popup_closed' ? 'Connexion annulée.' : (e && (e.message || e.type)) || 'Connexion refusée.'));
+      },
+    });
+    client.requestAccessToken({ prompt: '' });
+  });
+}
+
+async function api(token, url, init) {
+  const res = await fetch(url, { ...init, headers: { Authorization: `Bearer ${token}`, ...(init && init.headers) } });
+  if (!res.ok) {
+    let detail = '';
+    try {
+      detail = (await res.json()).error.message;
+    } catch {
+      /* pas de détail */
+    }
+    let hint = '';
+    if (res.status === 403) hint = ' (Google Drive API activée ? Ton adresse est-elle dans les utilisateurs test ?)';
+    if (res.status === 401) hint = ' (connexion expirée, réessaie)';
+    throw new Error(`Google a répondu ${res.status}${detail ? ' : ' + detail : ''}${hint}`);
+  }
+  return res;
+}
+
+async function findFile(token) {
+  const q = encodeURIComponent(`name='${FILE_NAME}' and trashed=false`);
+  const res = await api(
+    token,
+    `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)&orderBy=modifiedTime%20desc&pageSize=1`,
+  );
+  const data = await res.json();
+  return data.files && data.files[0] ? data.files[0] : null;
+}
+
+async function uploadCollection(token, content) {
+  const file = await findFile(token);
+  if (file) {
+    await api(token, `https://www.googleapis.com/upload/drive/v3/files/${file.id}?uploadType=media`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: content,
+    });
+    return;
+  }
+  const boundary = 'comicshelf' + Date.now();
+  const body =
+    `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n` +
+    JSON.stringify({ name: FILE_NAME, mimeType: 'application/json' }) +
+    `\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${content}\r\n--${boundary}--`;
+  await api(token, 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+    method: 'POST',
+    headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
+    body,
+  });
+}
+
+/** Renvoie le texte du fichier, ou null s'il n'existe pas encore sur le Drive */
+async function downloadCollection(token) {
+  const file = await findFile(token);
+  if (!file) return null;
+  const res = await api(token, `https://www.googleapis.com/drive/v3/files/${file.id}?alt=media`);
+  return await res.text();
+}
+
+
+/* ===== app ===== */
+
+const $ = (id) => document.getElementById(id);
+
+/** Petit outil pour construire des éléments HTML sans risque d'injection */
+function h(tag, props, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v === false || v == null) continue;
+    if (k === 'class') node.className = v;
+    else if (k === 'style') node.style.cssText = v;
+    else if (k.startsWith('on')) node.addEventListener(k.slice(2).toLowerCase(), v);
+    else if (v === true) node.setAttribute(k, '');
+    else node.setAttribute(k, v);
+  }
+  for (const c of children.flat()) {
+    if (c == null || c === false) continue;
+    node.append(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+  return node;
+}
+
+/* ------------------------------------------------------------------ */
+/* État                                                                */
+/* ------------------------------------------------------------------ */
+
+let books = loadBooks();
+let tab = 'comic';
+let query = '';
+
+function persist() {
+  if (!saveBooks(books)) toast('⚠️ Impossible d’enregistrer (stockage plein ou bloqué)');
+}
+
+let toastTimer = null;
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (el.hidden = true), 2600);
+}
+
+function coverEl(url, label, extraClass) {
+  const box = h('div', { class: `cover ${extraClass || ''}` });
+  const fallback = () =>
+    box.replaceChildren(h('div', { class: 'cover-ph' }, h('span', {}, '📖'), h('small', {}, label)));
+  if (!url) {
+    fallback();
+    return box;
+  }
+  const img = h('img', { src: url, alt: label, loading: 'lazy', referrerpolicy: 'no-referrer' });
+  img.addEventListener('error', fallback);
+  box.append(img);
+  return box;
+}
+
+/* ------------------------------------------------------------------ */
+/* Liste principale                                                    */
+/* ------------------------------------------------------------------ */
+
+function render() {
+  const isComic = tab === 'comic';
+  const total = books.filter((b) => b.type === tab).length;
+
+  $('heading').textContent = isComic ? 'Comics' : 'Mangas';
+  $('total').textContent = `${total} volume${total > 1 ? 's' : ''}`;
+  $('search').hidden = total === 0;
+  $('search').placeholder = isComic ? 'Rechercher un comic, une série…' : 'Rechercher une saga…';
+  document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === tab));
+
+  const list = $('list');
+  list.replaceChildren();
+  const rows = buildRows(books, tab, query);
+
+  if (rows.length === 0) {
+    list.append(
+      h(
+        'div',
+        { class: 'empty' },
+        h('div', { class: 'big' }, isComic ? '🦸' : '🐉'),
+        h(
+          'h2',
+          {},
+          total === 0
+            ? isComic
+              ? 'Aucun comic pour l’instant'
+              : 'Aucun manga pour l’instant'
+            : 'Aucun résultat',
+        ),
+        total === 0 ? h('p', {}, 'Appuie sur « Scanner » et vise le code-barres au dos d’un livre.') : null,
+      ),
+    );
+    return;
+  }
+
+  for (const row of rows) {
+    if (row.kind === 'header') {
+      list.append(
+        h(
+          'div',
+          { class: 'group-header' },
+          h('span', { class: 'dot', style: `background:${universeColor(row.title)}` }),
+          h('span', { class: 'name' }, row.title),
+          h('span', { class: 'count' }, row.count),
+        ),
+      );
+    } else {
+      list.append(
+        h(
+          'section',
+          { class: 'series' },
+          h(
+            'div',
+            { class: 'series-title' },
+            h('h3', {}, row.series),
+            h('span', {}, `${row.books.length} ${row.books.length > 1 ? 'tomes' : 'tome'}`),
+          ),
+          h(
+            'div',
+            { class: 'scroller' },
+            row.books.map((b) =>
+              h(
+                'button',
+                { class: 'item', type: 'button', onclick: () => openDetail(b.id) },
+                coverEl(b.cover, b.title),
+                h('span', { class: 'badge' }, b.volume !== null ? `#${b.volume}` : 'One-shot'),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+  }
+}
+
+document.querySelectorAll('.tab').forEach((t) =>
+  t.addEventListener('click', () => {
+    tab = t.dataset.tab;
+    query = '';
+    $('search').value = '';
+    render();
+    window.scrollTo({ top: 0 });
+  }),
+);
+
+$('search').addEventListener('input', (e) => {
+  query = e.target.value;
+  render();
+});
+
+$('fab').addEventListener('click', () => openScan());
+
+/* ------------------------------------------------------------------ */
+/* Scanner                                                             */
+/* ------------------------------------------------------------------ */
+
+const DEFAULT_HINT = 'Vise le code-barres au dos du livre';
+let scan = null; // { stream, stopped }
+let zxReader = null;
+let zxFailed = false;
+
+function setHint(msg) {
+  $('scan-hint').textContent = msg;
+}
+
+async function zxingDecode(video, canvas) {
+  if (zxFailed) return null;
+  if (!zxReader) {
+    try {
+      const mod = await import('https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/+esm');
+      zxReader = new mod.BrowserMultiFormatReader();
+    } catch {
+      zxFailed = true;
+      setHint('Scan automatique indisponible ici : saisis l’ISBN ci-dessous.');
+      return null;
+    }
+  }
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0);
+  try {
+    return zxReader.decodeFromCanvas(canvas).getText();
+  } catch {
+    return null; // aucun code-barres dans l'image
+  }
+}
+
+async function openScan() {
+  $('scan').hidden = false;
+  $('torch-btn').hidden = true;
+  setHint(DEFAULT_HINT);
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    setHint('Caméra indisponible dans ce navigateur. Saisis l’ISBN ci-dessous.');
+    return;
+  }
+
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' } },
+      audio: false,
+    });
+  } catch {
+    setHint('Accès à la caméra refusé. Autorise-la dans les réglages du navigateur, ou saisis l’ISBN.');
+    return;
+  }
+
+  // L'utilisateur a pu fermer le scanner pendant que le navigateur demandait l'autorisation
+  if ($('scan').hidden) {
+    stream.getTracks().forEach((t) => t.stop());
+    return;
+  }
+
+  const video = $('video');
+  video.srcObject = stream;
+  try {
+    await video.play();
+  } catch {
+    /* lecture bloquée : la détection réessaiera */
+  }
+
+  const state = { stream, stopped: false };
+  scan = state;
+
+  const track = stream.getVideoTracks()[0];
+  const caps = track && track.getCapabilities ? track.getCapabilities() : {};
+  if (caps.torch) {
+    let on = false;
+    $('torch-btn').hidden = false;
+    $('torch-btn').onclick = async () => {
+      on = !on;
+      try {
+        await track.applyConstraints({ advanced: [{ torch: on }] });
+      } catch {
+        on = !on;
+      }
+    };
+  }
+
+  let detector = null;
+  if ('BarcodeDetector' in window) {
+    try {
+      detector = new BarcodeDetector({ formats: ['ean_13'] });
+    } catch {
+      detector = null;
+    }
+  }
+  const canvas = document.createElement('canvas');
+  let lastWarn = 0;
+
+  const tick = async () => {
+    if (state.stopped) return;
+    try {
+      if (video.readyState >= 2) {
+        let code = null;
+        if (detector) {
+          const found = await detector.detect(video);
+          code = found.length ? found[0].rawValue : null;
+        } else {
+          code = await zxingDecode(video, canvas);
+        }
+        if (code && !state.stopped) {
+          const isbn = toIsbn13(code);
+          if (isbn) {
+            closeScan();
+            openForm({ isbn });
+            return;
+          }
+          if (Date.now() - lastWarn > 2500) {
+            lastWarn = Date.now();
+            setHint('Ce code-barres n’est pas un ISBN. Cherche celui qui commence par 978 ou 979.');
+          }
+        }
+      }
+    } catch {
+      /* image illisible : on réessaie au prochain tour */
+    }
+    if (!state.stopped) setTimeout(tick, detector ? 200 : 450);
+  };
+  tick();
+}
+
+function closeScan() {
+  if (scan) {
+    scan.stopped = true;
+    scan.stream.getTracks().forEach((t) => t.stop());
+    scan = null;
+  }
+  $('video').srcObject = null;
+  $('scan').hidden = true;
+}
+
+$('scan-close').addEventListener('click', closeScan);
+
+$('manual-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const isbn = toIsbn13($('manual-isbn').value);
+  if (!isbn) {
+    setHint('ISBN invalide : vérifie les 10 ou 13 chiffres.');
+    return;
+  }
+  $('manual-isbn').value = '';
+  closeScan();
+  openForm({ isbn });
+});
+
+/* ------------------------------------------------------------------ */
+/* Formulaire d'ajout / modification                                   */
+/* ------------------------------------------------------------------ */
+
+const EMPTY = {
+  isbn: '',
+  type: 'comic',
+  title: '',
+  series: '',
+  volume: null,
+  subtitle: '',
+  universe: 'Autre',
+  publisher: '',
+  authors: [],
+  publishedDate: '',
+  description: '',
+  cover: '',
+};
+
+let formState = null;
+
+async function openForm({ isbn, id } = {}) {
+  const editing = id ? books.find((b) => b.id === id) : null;
+  const duplicate = !editing && isbn ? books.find((b) => b.isbn === isbn) : null;
+
+  const state = {
+    editingId: editing ? editing.id : null,
+    draft: editing ? { ...editing } : { ...EMPTY, isbn: isbn || '' },
+    volumeText: editing && editing.volume !== null ? String(editing.volume) : '',
+    found: true,
+    manual: !editing && !isbn,
+    duplicateId: duplicate ? duplicate.id : null,
+    loading: !editing && !!isbn,
+  };
+  formState = state;
+
+  $('form-title').textContent = editing ? 'Modifier' : 'Nouveau livre';
+  $('form').hidden = false;
+  renderForm();
+
+  if (state.loading) {
+    const result = await lookupIsbn(isbn);
+    if (formState !== state) return; // formulaire fermé entre-temps
+    if (result) {
+      state.draft = result;
+      state.volumeText = result.volume !== null ? String(result.volume) : '';
+    } else {
+      state.found = false;
+      state.draft = { ...EMPTY, isbn };
+    }
+    state.loading = false;
+    renderForm();
+  }
+}
+
+function closeForm() {
+  formState = null;
+  $('form').hidden = true;
+}
+
+function textField(value, placeholder, onInput, attrs) {
+  const input = h('input', { class: 'field', type: 'text', placeholder, autocomplete: 'off', ...attrs });
+  input.value = value;
+  input.addEventListener('input', () => onInput(input.value));
+  return input;
+}
+
+function renderForm() {
+  const s = formState;
+  const body = $('form-body');
+  body.replaceChildren();
+  if (!s) return;
+
+  if (s.loading) {
+    body.append(h('div', { class: 'center' }, h('div', { class: 'spinner' }), h('div', {}, 'Recherche du livre…')));
+    return;
+  }
+
+  const d = s.draft;
+
+  if (!s.editingId && !s.manual) {
+    body.append(
+      h(
+        'div',
+        { class: `banner${s.found ? '' : ' warn'}` },
+        s.found
+          ? 'Livre trouvé. Vérifie les infos détectées et corrige-les si besoin.'
+          : 'Aucun résultat pour cet ISBN. Remplis les infos à la main.',
+      ),
+    );
+  }
+
+  if (s.duplicateId) {
+    body.append(
+      h(
+        'div',
+        { class: 'banner warn' },
+        'Ce livre est déjà dans ta collection. Tu peux continuer pour l’ajouter en double.',
+        h('br'),
+        h(
+          'button',
+          {
+            type: 'button',
+            onclick: () => {
+              const dupId = s.duplicateId;
+              closeForm();
+              openDetail(dupId);
+            },
+          },
+          'Ouvrir la fiche existante',
+        ),
+      ),
+    );
+  }
+
+  body.append(h('div', { class: 'form-cover' }, coverEl(d.cover, d.title || 'Couverture indisponible')));
+
+  // Type
+  body.append(h('label', { class: 'lbl' }, 'Type'));
+  body.append(
+    h(
+      'div',
+      { class: 'segment' },
+      ['comic', 'manga'].map((t) =>
+        h(
+          'button',
+          {
+            type: 'button',
+            class: d.type === t ? 'on' : '',
+            onclick: () => {
+              d.type = t;
+              d.universe = t === 'comic' ? d.universe || guessUniverse(d.publisher, d.title, d.description) : '';
+              renderForm();
+            },
+          },
+          t === 'comic' ? '🦸 Comic' : '🐉 Manga',
+        ),
+      ),
+    ),
+  );
+
+  // Univers (comics uniquement)
+  if (d.type === 'comic') {
+    body.append(h('label', { class: 'lbl' }, 'Univers'));
+    body.append(
+      h(
+        'div',
+        { class: 'chips' },
+        COMIC_UNIVERSES.map((u) => {
+          const on = d.universe === u;
+          return h(
+            'button',
+            {
+              type: 'button',
+              class: `chip${on ? ' on' : ''}`,
+              style: on ? `background:${universeColor(u)};border-color:${universeColor(u)}` : '',
+              onclick: () => {
+                d.universe = u;
+                renderForm();
+              },
+            },
+            u,
+          );
+        }),
+      ),
+    );
+  }
+
+  body.append(h('label', { class: 'lbl' }, d.type === 'manga' ? 'Saga (ex. One Piece)' : 'Série (ex. Batman)'));
+  body.append(textField(d.series, 'Nom de la série', (v) => (d.series = v)));
+
+  body.append(h('label', { class: 'lbl' }, 'Numéro du tome'));
+  body.append(
+    textField(s.volumeText, 'Vide si one-shot', (v) => (s.volumeText = v), { inputmode: 'numeric' }),
+  );
+
+  body.append(h('label', { class: 'lbl' }, 'Titre du tome (facultatif)'));
+  body.append(textField(d.subtitle, 'Ex. Le Cercle des Chouettes', (v) => (d.subtitle = v)));
+
+  body.append(
+    h('div', { class: 'meta' }, `ISBN ${d.isbn || '—'}${d.publisher ? `  ·  ${d.publisher}` : ''}`),
+  );
+
+  if (s.editingId) {
+    body.append(h('button', { class: 'btn-main', type: 'button', onclick: () => saveForm(false) }, 'Enregistrer'));
+  } else {
+    body.append(
+      h('button', { class: 'btn-main', type: 'button', onclick: () => saveForm(false) }, 'Ajouter à ma collection'),
+      h('button', { class: 'btn-outline', type: 'button', onclick: () => saveForm(true) }, 'Ajouter et scanner le suivant'),
+    );
+  }
+}
+
+function saveForm(thenScan) {
+  const s = formState;
+  if (!s) return;
+  const d = s.draft;
+
+  const series = d.series.trim() || d.title.trim();
+  if (!series) {
+    alert('Indique au moins le nom de la série ou du livre.');
+    return;
+  }
+  const digits = s.volumeText.replace(/\D/g, '');
+  const data = {
+    ...d,
+    series,
+    title: d.title.trim() || series,
+    subtitle: d.subtitle.trim(),
+    volume: digits ? Number(digits) : null,
+    pending: false,
+    universe: d.type === 'comic' ? d.universe || 'Autre' : '',
+  };
+
+  const editingId = s.editingId;
+  if (editingId) {
+    books = books.map((b) => (b.id === editingId ? { ...b, ...data, id: b.id, addedAt: b.addedAt } : b));
+  } else {
+    books = [...books, { ...data, id: newId(), addedAt: Date.now() }];
+  }
+  persist();
+
+  tab = data.type;
+  query = '';
+  $('search').value = '';
+  closeForm();
+  render();
+
+  if (editingId) {
+    renderDetail();
+    toast('Modifié ✓');
+  } else {
+    toast('Ajouté ✓');
+    if (thenScan) openScan();
+  }
+}
+
+$('form-close').addEventListener('click', closeForm);
+
+/* ------------------------------------------------------------------ */
+/* Fiche d'un livre                                                    */
+/* ------------------------------------------------------------------ */
+
+let detailId = null;
+let descOpen = false;
+
+function openDetail(id) {
+  detailId = id;
+  descOpen = false;
+  $('detail').hidden = false;
+  renderDetail();
+}
+
+function closeDetail() {
+  detailId = null;
+  $('detail').hidden = true;
+}
+
+function showZoom(book) {
+  if (!book.cover) return;
+  const z = $('zoom');
+  z.replaceChildren(h('img', { src: book.cover, alt: book.title, referrerpolicy: 'no-referrer' }));
+  z.hidden = false;
+}
+
+function renderDetail() {
+  const book = books.find((b) => b.id === detailId);
+  const body = $('detail-body');
+  body.replaceChildren();
+  if (!book) {
+    closeDetail();
+    return;
+  }
+
+  $('detail-title').textContent = book.series;
+
+  const isComic = book.type === 'comic';
+  const info = [
+    ['Éditeur', book.publisher],
+    ['Auteurs', (book.authors || []).join(', ')],
+    ['Parution', book.publishedDate],
+    ['ISBN', book.isbn],
+  ].filter(([, v]) => v);
+
+  const cover = coverEl(book.cover, book.title, 'contain');
+  cover.addEventListener('click', () => showZoom(book));
+
+  body.append(
+    h('div', { class: 'detail-cover' }, cover, book.cover ? h('small', {}, 'Touche la couverture pour l’agrandir') : null),
+    h(
+      'div',
+      { class: 'tags' },
+      isComic
+        ? h('span', { class: 'tag', style: `background:${universeColor(book.universe || 'Autre')}` }, book.universe || 'Comic')
+        : h('span', { class: 'tag', style: 'background:var(--accent);color:var(--accent-text)' }, 'Manga'),
+      book.volume !== null ? h('span', { class: 'tag' }, `Tome ${book.volume}`) : null,
+    ),
+    h('h2', { class: 'detail-title' }, book.series),
+    book.subtitle ? h('p', { class: 'detail-sub' }, book.subtitle) : null,
+    info.length
+      ? h('div', { class: 'info' }, info.map(([k, v]) => h('div', {}, h('b', {}, k), h('span', {}, v))))
+      : null,
+  );
+
+  if (book.description) {
+    body.append(
+      h(
+        'div',
+        { class: 'desc' },
+        h('h4', {}, 'Résumé'),
+        h('p', { class: descOpen ? '' : 'clamp' }, book.description),
+        h(
+          'button',
+          {
+            type: 'button',
+            onclick: () => {
+              descOpen = !descOpen;
+              renderDetail();
+            },
+          },
+          descOpen ? 'Réduire' : 'Lire la suite',
+        ),
+      ),
+    );
+  }
+
+  body.append(
+    h('button', { class: 'btn-main', type: 'button', onclick: () => openForm({ id: book.id }) }, 'Modifier'),
+    h(
+      'button',
+      {
+        class: 'btn-danger',
+        type: 'button',
+        onclick: () => {
+          const label = `${book.series}${book.volume !== null ? ` #${book.volume}` : ''}`;
+          if (!confirm(`Supprimer « ${label} » de ta collection ?`)) return;
+          books = books.filter((b) => b.id !== book.id);
+          persist();
+          closeDetail();
+          render();
+          toast('Supprimé');
+        },
+      },
+      'Supprimer de ma collection',
+    ),
+  );
+}
+
+$('detail-close').addEventListener('click', closeDetail);
+$('zoom').addEventListener('click', () => {
+  $('zoom').hidden = true;
+  $('zoom').replaceChildren();
+});
+
+/* ------------------------------------------------------------------ */
+/* Menu : sauvegarde, restauration, installation                       */
+/* ------------------------------------------------------------------ */
+
+$('menu-btn').addEventListener('click', () => ($('menu').hidden = false));
+$('menu-close').addEventListener('click', () => ($('menu').hidden = true));
+$('menu').addEventListener('click', (e) => {
+  if (e.target === $('menu')) $('menu').hidden = true;
+});
+
+$('manual-add-btn').addEventListener('click', () => {
+  $('menu').hidden = true;
+  openForm({});
+});
+
+$('export-btn').addEventListener('click', () => {
+  $('menu').hidden = true;
+  const blob = new Blob([JSON.stringify(books, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = h('a', { href: url, download: 'comicshelf-collection.json' });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  toast('Sauvegarde téléchargée ✓');
+});
+
+/* ------------------------------------------------------------------ */
+/* Import d'un fichier existant, doublons, couvertures                 */
+/* ------------------------------------------------------------------ */
+
+const plural = (n, one, many) => (n > 1 ? many : one);
+const labelOf = (b) => `${b.series}${b.volume !== null && b.volume !== undefined ? ` #${b.volume}` : ''}`;
+
+let imp = null; // { name, columns, rows, mapping, enrich }
+
+function openImport(name, parsed) {
+  imp = { name, columns: parsed.columns, rows: parsed.rows, mapping: guessMapping(parsed.columns), enrich: true };
+  $('imp').hidden = false;
+  renderImport();
+}
+
+function closeImport() {
+  imp = null;
+  $('imp').hidden = true;
+}
+
+function renderImport() {
+  const body = $('imp-body');
+  body.replaceChildren();
+  if (!imp) return;
+
+  const { books: incoming, invalid } = rowsToBooks(imp.rows, imp.mapping);
+  const plan = planImport(books, incoming);
+  const pending = plan.fresh.filter((b) => b.pending).length;
+  const n = imp.rows.length;
+
+  body.append(
+    h(
+      'div',
+      { class: 'banner' },
+      `Fichier « ${imp.name} » : ${n} ligne${plural(n, '', 's')} lue${plural(n, '', 's')}. ` +
+        'Vérifie que les colonnes ont bien été reconnues, puis valide : rien n’est ajouté avant ton accord.',
+    ),
+  );
+
+  const FIELDS = [
+    ['series', 'Titre ou série'],
+    ['volume', 'Numéro de tome'],
+    ['isbn', 'ISBN'],
+    ['publisher', 'Éditeur'],
+    ['universe', 'Univers (DC, Marvel…)'],
+    ['type', 'Type (comic / manga)'],
+  ];
+  for (const [field, label] of FIELDS) {
+    const sel = h(
+      'select',
+      { class: 'field-select' },
+      h('option', { value: '-1' }, '— aucune —'),
+      imp.columns.map((c, i) => h('option', { value: String(i) }, c)),
+    );
+    sel.value = String(imp.mapping[field] === undefined ? -1 : imp.mapping[field]);
+    sel.addEventListener('change', () => {
+      imp.mapping[field] = Number(sel.value);
+      renderImport();
+    });
+    body.append(h('label', { class: 'lbl' }, label), sel);
+  }
+
+  body.append(
+    h(
+      'div',
+      { class: 'stats' },
+      h('div', { class: 'ok' }, h('span', {}, '✅ Nouveaux livres à ajouter'), h('b', {}, plan.fresh.length)),
+      h('div', { class: 'dup' }, h('span', {}, '♻️ Déjà dans ta collection (ignorés)'), h('b', {}, plan.dupExisting.length)),
+      h('div', { class: 'dup' }, h('span', {}, '♻️ En double dans le fichier (ignorés)'), h('b', {}, plan.dupInFile.length)),
+      invalid ? h('div', {}, h('span', {}, '⚠️ Lignes sans titre ni ISBN (ignorées)'), h('b', {}, invalid)) : null,
+      pending ? h('div', {}, h('span', {}, '🔎 Connus par leur ISBN seulement'), h('b', {}, pending)) : null,
+    ),
+  );
+
+  const sample = (title, list) =>
+    list.length
+      ? [
+          h('h4', { class: 'sample-title' }, title),
+          h('ul', { class: 'sample' }, list.slice(0, 6).map((b) => h('li', {}, labelOf(b)))),
+          list.length > 6 ? h('p', { class: 'meta' }, `… et ${list.length - 6} autre${plural(list.length - 6, '', 's')}`) : null,
+        ]
+      : null;
+  body.append(
+    ...[
+      sample('Exemples de livres qui seront ajoutés', plan.fresh),
+      sample('Exemples de doublons ignorés', [...plan.dupExisting, ...plan.dupInFile].map((d) => d.book)),
+    ]
+      .flat()
+      .filter(Boolean),
+  );
+
+  const cb = h('input', { type: 'checkbox' });
+  cb.checked = imp.enrich;
+  cb.addEventListener('change', () => (imp.enrich = cb.checked));
+  body.append(h('label', { class: 'check' }, cb, h('span', {}, 'Compléter ensuite les couvertures et infos (Internet requis)')));
+
+  body.append(
+    h(
+      'button',
+      { class: 'btn-main', type: 'button', disabled: plan.fresh.length === 0, onclick: () => confirmImport(plan) },
+      plan.fresh.length
+        ? `Importer ${plan.fresh.length} livre${plural(plan.fresh.length, '', 's')}`
+        : 'Rien de nouveau à importer',
+    ),
+  );
+}
+
+function confirmImport(plan) {
+  const now = Date.now();
+  const added = plan.fresh.map((b, i) => ({ ...b, id: newId(), addedAt: now + i }));
+
+  // Pour les doublons, on ne touche pas aux fiches, on complète seulement leurs champs vides
+  const patched = new Map();
+  for (const { book, match } of plan.dupExisting) {
+    const p = fillMissing(patched.get(match.id) || match, book);
+    if (p) patched.set(match.id, p);
+  }
+  books = [...books.map((b) => patched.get(b.id) || b), ...added];
+  persist();
+
+  const enrich = imp.enrich;
+  const comics = added.filter((b) => b.type === 'comic').length;
+  if (added.length) tab = comics >= added.length - comics ? 'comic' : 'manga';
+  query = '';
+  $('search').value = '';
+  closeImport();
+  render();
+  toast(`${added.length} livre${plural(added.length, '', 's')} importé${plural(added.length, '', 's')} ✓`);
+  if (enrich) runEnrich();
+}
+
+$('imp-close').addEventListener('click', closeImport);
+
+$('import-btn').addEventListener('click', () => $('import-file').click());
+$('import-file').addEventListener('change', async (e) => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  $('menu').hidden = true;
+  if (!file) return;
+  try {
+    openImport(file.name, parseFile(file.name, decodeBytes(await file.arrayBuffer())));
+  } catch {
+    toast('Fichier illisible. Formats acceptés : JSON, CSV, TXT (pour Excel : « Enregistrer sous » CSV)');
+  }
+});
+
+/* ---------- Progression ---------- */
+
+let progCancel = false;
+function showProg(text, pct) {
+  $('prog').hidden = false;
+  $('prog-text').textContent = text;
+  $('prog-bar').style.width = `${Math.round(pct * 100)}%`;
+}
+function hideProg() {
+  $('prog').hidden = true;
+}
+$('prog-cancel').addEventListener('click', () => (progCancel = true));
+
+/* ---------- Compléter couvertures et infos ---------- */
+
+function imageOk(url) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    const timer = setTimeout(() => resolve(false), 8000);
+    img.onload = () => {
+      clearTimeout(timer);
+      resolve(img.naturalWidth > 1);
+    };
+    img.onerror = () => {
+      clearTimeout(timer);
+      resolve(false);
+    };
+    img.referrerPolicy = 'no-referrer';
+    img.src = url;
+  });
+}
+
+let enriching = false;
+async function runEnrich() {
+  if (enriching) return;
+  const todo = books.filter((b) => b.pending || !b.cover).map((b) => b.id);
+  if (!todo.length) {
+    toast('Rien à compléter ✓');
+    return;
+  }
+  enriching = true;
+  progCancel = false;
+  let done = 0;
+  let updated = 0;
+  let missed = 0;
+
+  for (const id of todo) {
+    if (progCancel) break;
+    showProg(`Recherche des couvertures et infos… ${done} / ${todo.length}`, done / todo.length);
+    const b = books.find((x) => x.id === id);
+    if (!b) {
+      done++;
+      continue;
+    }
+    let res = null;
+    try {
+      res = b.isbn ? await lookupIsbn(b.isbn) : await searchByTitle(b.series, b.volume);
+    } catch {
+      res = null;
+    }
+    if (res && res.cover && !(await imageOk(res.cover))) res = { ...res, cover: '' };
+
+    let next = null;
+    if (res) next = b.pending ? { ...b, ...res, isbn: b.isbn || res.isbn, pending: false } : fillMissing(b, res);
+    if (next) {
+      books = books.map((x) => (x.id === id ? { ...next, id, addedAt: b.addedAt } : x));
+      updated++;
+    } else {
+      missed++;
+    }
+    done++;
+    if (done % 10 === 0) persist();
+    await new Promise((r) => setTimeout(r, 150));
+  }
+
+  persist();
+  enriching = false;
+  hideProg();
+  render();
+  toast(
+    `${updated} fiche${plural(updated, '', 's')} complétée${plural(updated, '', 's')}` +
+      (missed ? `, ${missed} introuvable${plural(missed, '', 's')}` : ''),
+  );
+}
+
+$('enrich-btn').addEventListener('click', () => {
+  $('menu').hidden = true;
+  runEnrich();
+});
+
+/* ---------- Supprimer les doublons déjà présents ---------- */
+
+$('dedupe-btn').addEventListener('click', () => {
+  $('menu').hidden = true;
+  const { kept, removed } = dedupeBooks(books);
+  if (!removed.length) {
+    toast('Aucun doublon trouvé ✓');
+    return;
+  }
+  const list = removed.slice(0, 8).map((r) => `• ${labelOf(r.book)}`).join('\n');
+  const msg =
+    `${removed.length} doublon${plural(removed.length, '', 's')} trouvé${plural(removed.length, '', 's')} :\n${list}` +
+    `${removed.length > 8 ? '\n…' : ''}\n\nLes supprimer ? (la fiche la plus complète est gardée)`;
+  if (!confirm(msg)) return;
+  books = kept;
+  persist();
+  render();
+  toast(`${removed.length} doublon${plural(removed.length, '', 's')} supprimé${plural(removed.length, '', 's')} ✓`);
+});
+
+/* ------------------------------------------------------------------ */
+/* Google Drive                                                        */
+/* ------------------------------------------------------------------ */
+
+const CLIENT_KEY = 'comicshelf:gclient';
+
+function getClientId() {
+  try {
+    return localStorage.getItem(CLIENT_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+function driveStatus(msg) {
+  $('drive-status').textContent = msg;
+}
+
+$('drive-btn').addEventListener('click', () => {
+  $('menu').hidden = true;
+  $('drive').hidden = false;
+  $('drive-client').value = getClientId();
+  $('origin-hint').textContent = location.origin;
+  driveStatus('');
+  loadGoogle().catch(() => {}); // préchargé pour que la fenêtre de connexion s'ouvre au premier clic
+});
+$('drive-close').addEventListener('click', () => ($('drive').hidden = true));
+
+$('drive-save-id').addEventListener('click', () => {
+  const v = $('drive-client').value.trim();
+  try {
+    localStorage.setItem(CLIENT_KEY, v);
+  } catch {
+    /* stockage bloqué */
+  }
+  driveStatus(v ? 'Identifiant enregistré ✓' : 'Identifiant effacé');
+});
+
+async function withDrive(fn) {
+  const id = $('drive-client').value.trim();
+  if (!/\.apps\.googleusercontent\.com$/.test(id)) {
+    driveStatus('Colle d’abord ton identifiant client Google (voir l’aide ci-dessous).');
+    return;
+  }
+  try {
+    localStorage.setItem(CLIENT_KEY, id);
+  } catch {
+    /* stockage bloqué */
+  }
+  driveStatus('Connexion à Google…');
+  try {
+    await fn(await getToken(id));
+  } catch (err) {
+    driveStatus('❌ ' + (err && err.message ? err.message : 'Erreur inconnue'));
+  }
+}
+
+$('drive-up').addEventListener('click', () =>
+  withDrive(async (token) => {
+    if (!books.length) {
+      driveStatus('Ta collection est vide : sauvegarder maintenant écraserait ta sauvegarde Drive. Récupère-la d’abord.');
+      return;
+    }
+    driveStatus('Envoi en cours…');
+    await uploadCollection(token, JSON.stringify(books, null, 2));
+    driveStatus(`✅ ${books.length} livres sauvegardés sur ton Drive (${new Date().toLocaleString('fr-FR')}).`);
+  }),
+);
+
+$('drive-down').addEventListener('click', () =>
+  withDrive(async (token) => {
+    driveStatus('Téléchargement…');
+    const text = await downloadCollection(token);
+    if (text === null) {
+      driveStatus('Aucune sauvegarde trouvée sur ton Drive. Fais d’abord « Sauvegarder sur Google Drive ».');
+      return;
+    }
+    const parsed = parseFile('comicshelf-collection.json', text);
+    $('drive').hidden = true;
+    openImport('Google Drive', parsed); // même contrôle des doublons que pour un fichier
+  }),
+);
+
+let installPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  installPrompt = e;
+  $('install-btn').hidden = false;
+});
+window.addEventListener('appinstalled', () => {
+  installPrompt = null;
+  $('install-btn').hidden = true;
+  toast('App installée ✓');
+});
+$('install-btn').addEventListener('click', async () => {
+  $('menu').hidden = true;
+  if (!installPrompt) return;
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+  installPrompt = null;
+  $('install-btn').hidden = true;
+});
+
+/* ------------------------------------------------------------------ */
+/* Démarrage                                                           */
+/* ------------------------------------------------------------------ */
+
+render();
+
+// Demande au navigateur de ne pas effacer la collection automatiquement
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+// Rend le site installable : manifest généré à la volée (le site tient dans un seul fichier)
+try {
+  const manifest = {
+    name: 'ComicShelf',
+    short_name: 'ComicShelf',
+    start_url: location.href.split('#')[0],
+    scope: location.href.split('#')[0].replace(/[^/]*$/, ''),
+    display: 'standalone',
+    orientation: 'portrait',
+    background_color: '#0f1115',
+    theme_color: '#0f1115',
+    icons: [
+      { src: 'data:image/png;base64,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', sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAbFUlEQVR4Xu3dfaxkZ33Y8ef3nDMvd2bu3Xvv7trXTuqQ9J8oUCSDsM1ie21jTCgJFRTstG6IeEmA/hEkh5JEkQqV2kgkDSEmhUTqH5GiFAzYYINTYnBqFocWHLVFRSR/VEFx8XpfvPd9Xu7MeZ5fdWYcETt7ze7sju885/f96Mryi7SeMzP3fM95znmeI4dWjjoAgD3e3iYDAEoEAACMIgAAYBQBAACjCAAAGEUAAMAoAgAARhEAADCKAACAUQQAAIwiAABgFAEAAKMIAAAYRQAAwCgCAABGEQAAMIoAAIBRBAAAjCIAAGAUAQAAowgAABhFAADAKAIAAEYRAAAwigAAgFEEAACMIgAAYBQBAACjCAAAGEUAAMAoAgAARhEAADCKAACAUQQAAIwiAABgFAEAAKMIAAAYRQAAwCgCAABGEQAAMIoAAIBRBAAAjCIAAGAUAQAAowgAABhFAADAKAIAAEYRAAAwigAAgFEEAACMIgAAYBQBAACjCAAAGEUAAMAoAgAARhEAADCKAACAUQQAAIwiAABgFAEAAKMIAAAYRQAAwCgCAABGEQAAMIoAAIBRBAAAjCIAAGAUAQAAowgAABhFAADAKAIAAEYRAAAwigAAgFEEAACMIgAAYBQBAACjCAAAGEUAAMAoAgAARhEAADCKAACAUQQAAIwiAABgFAEAAKMIAAAYRQAAwCgCAABGEQAAMIoAAIBRBAAAjCIAAGAUAQAAowgAABhFAADAKAIAAEYRAAAwigAAgFEEAACMIgAAYBQBAACjCAAAGEUAAMAoAgAARhEAADCKAACAUQQAAIwiAABgFAEAAKMIAAAYRQAAwCgCAABGEQAAMIoAAIBRBAAAjCIAAGAUAQAAowgAABhFAADAKAIAAEYRAAAwigAAgFEEAACMIgAAYBQBAACjCAAAGEUAAMAoAgAARhEAADCKAACAUQQAAIwiAABgFAEAAKMIAAAYRQAAwCgCAABGEQAAMIoAAIBRBAAAjCIAAGAUAQAAowgAABhFAADAKAIAAEYRAAAwigAAgFEEAACMIgAAYBQBAACjCAAAGEUAAMAoAgAARhEAADCKAACAUQQAAIwiAABgFAEAAKMIAAAYRQAAwCgCAABGEQAAMIoAAIBRBAAAjCIAAGAUAQAAowgAABhFAADAKAIAAEYRAAAwigAAgFEEAACMIgAAYBQBAACjCAAAGEUAAMAoAgAARhEAADCKAACAUbnR7UZVSFU2RKuyIUgIAUCqvHNeZC+qS37nKeo0F8lFgiolwIuGACA93rng3E6MhepVtZpPvwCZcxshbIXQ9j4XkfS3CEkgAEjJZMCnr9oSeV2nfWO79cbFdlN8dJruWFB0bkH8E/3+17u9/7rbPTUq1Lmml8C5AGZMDq0cnfH/Arg8vCv3ld0Yf3ax85trR5cyf8hnWzE6VVceNCdMVRfKY3+3GeKJbu9Xnj6zFWNbJCS8TUgAAUAavHOF06juD35k7Q2LnZHqUDWoZonv+idk3LaoWhepe9kJ8ZdPnn54Z/dwnhdcFMDMEAAkYDImXqj+5x9Z+9mlxbNF4ccD5dWj4ww0vRfn3vH9p/9sp7uSZzQAM8I8AKShG+Mnx3v/00WRVXTvPzkVyEQGqoXqH/3oVTe2FzZDqMZZDuYQAcC8887tjcf937jYORtCrZqH/s+ROTdUrYn8ypHVZe+jJnyJG/OMAGCuiXNBteGz31w7OrS0H8xF1kP46cXO3ctLnARgRggA5poX6ave0GoueT9UNfV9zUW2YzzWbnW8D1wKxgyY+oVCesS5kepNrYVDWWZtJyjODcbxO5rnI0tnP3jREADMLxmP/l9Vq71xqbMVo7VroeJcEeOyz9681OnZ23y8CAgA5p041zRw4fe8dHxTUEOEScGYBQKABBjf/RnffMwOAQAAowgAABhFAADAKAIAAEYRAAAwigfCABVWmSVTuRNqJggAUEVSLpmqYS/9h0uKqorPxdc0FulvznwhAEC1iHexiKNdjaNa+0fLfywPn9M9FSgf9xb3NoveWV9fEZ+XW6SxWp/ZgSEAQGWUe3ktepK329e8ceGqG9svuVvyRtrDJ6o+l/6Zv+w/9Wj3yQdC75TGKNmCUx6XeRkQAKASyuPiEEe7nR9/65FXf9TXj2YNV44AJU6kfORz+x/d2r7m1tVX/Hrv5ONnH//FONyQvEMDLh0BANJXDvuMVOPa7Q+0f+wNLjoNWvSC+Cz1bZssgx2HUZ2Kb7evef3CW//Pma+/r/u9+7KFNY2j1DfwYHEbKJA6Kff3Gtde+9nFn3hDHEUN5bh5OVxeDgpV4qe8pp07VS2C1A6t3fbH7Ze8LQzOjrcR0yMAQNpEXBztXnnrZzovub3oj0R8+a+qSZxkLkSNsnb7nyxc/bqwd04k+bOcA0QAgJSJj0W/8+N3dn7sdUW/EF9LeWMujHiNKj5bufbf+vqqcyHle5wOGAEA0iVOC8lbR179n2K5T7Ty6yw+C4NR55rrD/3ke4o+A0HTs/KNQbXp+F73RH+mJuXhf29h7WZfr5Xj/pZ+ncX7MIzNtVt8fdkpl4KnxCUUVEFeDnqnOPBdTtFSnXZeUznXd7hw1WuzRqPoFeM5X2aI1yDNtRvz1tWhd9L5OpOEp0AAkDx1bjukOjVUnatP+dBH0TCota9pv+QtYa8cFUn+g7w4orHImtL5x/9y/X9+KF+4YrxQBC4OAUDC1LlcZCeEN/3tU9sh5Kk9OzcXWS+Ke46sfuDo4WeKIp/i7h0RyVsJf4SXRiSTrMmx/9QIAJI3OQNIMwB+N4SB6iWNXk07gFQRxjf/0hCABExxXDifJrM6ZyGX8mg6wTOA8YStWbwjwAUgAPNLnPPjOT17o7SX83qWujxztcwV8fKX4O/f/5OQycsGDgoBmFNeyh3lTk/DyF19VHy5Jlaa97mMqZa3qGzu6ta2ttuSZ88u8gXgABGAuTMZ8OntucWGe+0r85tenr39hryR+E1uUZ1vyBN/HR79drjvieLUOY3qFuou2Zt3gCogAPPFS7mv7Pb1ra/J731342hbXEdcV5MfKRDnorvtlflt1+W//i/qj3+7eOcn9s51XadJA4ADQwDmiPduVJQ7ygd/rflPb8jdyGnhwoZm1bhKKC72VNV1cvfT1+XffVn+S/cOPvvfi8PLUnADN3AQCMC8ECmPhVXdAx9s3nEsj1sq5S0i5YXTypiUTNXFgVtuuk99sKkfGdz/rWJ1UQqe7wS86KpxbFkF6lyv7+6/p3HHsXy0oZP7fypJXFmCOHQS3Kd/rfm6l2cbO5pVqHNAKjgDmAveu/6eu/M12etvyItNrRn4WLx3oXBZU/7dnfX/9TeDYbyk+4ImkwASnAdQvmaOwnBQDOxp5p6IK4JbaMgfvruho3LPaESWudGO3nBd/kt31P7DZ4ZHVmQ01UCQOvdMUfRCSO6kyYvEoujGS5sJDEyLABw8L667pz/zyqzWFi3Kf7TD+/LK8G0v9b/XltFU67lF1brIB46s7qn61OZVeZF+jDe2Fnoxmuk+5ggBOHjlGcDI3f5PskZHig01taqjFydDd/NP5Wurw5PrWi8f+3oRn4iM9/gNkQ8cPZzc3n/CO9fT2ItazvUDXlwE4ICJuEE519e/7dW5263KHZ8XrIxf4WRRfv7G/MP3DRcOTXM70GQI6IL/n3PHcxkAB4QAzAUR16rPxSs5EFnmmrWLO/Z/nmkWUgbMY+BxXsSLGfqoHuObDxwIzgCAykv64IJLIzNEAICqS/by8uQif9r9mm8EAKg2jcPueCf67O40HeUKgpI1pXzgO2aCAABVpU4kDrsnH35NHG46SeyXXXxW9M+uXvvh1Ve8v+gX4hN7/UngPQWqTeNwKw43nNTSGkwRn4fhpoZBtT+eg0UAUAVc5Xwhkpd7/9QC4Mp1krLySXKYGQKAKsjLW0VSvF2kHJpX1alWwbhwPDIZ50cAkDx1bjvZZ0uqc3WRhkjSJzFIFAFAwtSVc4B3QnjT3z61HUKKy0GvF8U9R1Y/cPTwM0XBfGa8yAgAkjc5A0gzAH43hIGyHDQOBgFAFeTy7DNh0hpIycunfnKVEweGAKAKuMoJTIFbrADAKM4AgIoTn5fTaMuZwCmNkI1fdo15ADNFAFAFPBR+fxr6Z0K5FESWXACK3lBHu0lO8EgEAUjGRT0rcd7MdD1KHgq/L3XiGyvXfrhcUCG5i83i42h34erb48il9+ITQQCSUR7AJapc1XFWR588FH5/4+nRWWPlFe9PcZJ0SVwsnI4ct0rNCAFIgzrX7Wl5EpDgmr6qrlmT+gzWIuOh8Bci9NN9YLKyHNBMEYB5p1oe+3e7+qrfGGz2tOaTupDnXO7d+pZ+6K7aPT/XKLY0n8F5DA+Ff2EspIz9EIA0qHNbPd3oai1L7GJAnrntXR2Uw7gzfKtZRAGYAgFIRp652vgnravBeVbef+hnufcHMB0CkAzVH/wkZPKyAcwhZgIDgFEEAACMIgAAYBTXAIDKS/oiDPcPzBABAKpupgtxzNKzsx6T7td8IwBAtWkcdscLcSQ4idxFyZri69X+hA4QAUjGZB5AnuA8gFrGPIADoU4kDrsnH35NLFcDTeyXXXxW9M+uXvvh1Ve8v+gXzGeehcS+E2aputNb2t9Vl9iavq58wXu6O5jtTGDsT+NwKw43nMxgMaZZEp+H4Wa5jilmhgCkQF2j5v79XfXBUL2f1bKaM+K96w3c7S/P3ECZD3wwJC/3/qkFwEnOSnCzRgDmXXkBT12jLvfcVU/1hggpTwLcoIwBDgKPTMb5EYBEqCu2nl0NOjnqXOa5DADMHQKQjFkspAzAMgIAVBwPhcd+CABQbTwUHgQAMIiHwuMFcQYAVBUPhccPQQCAiuOh8NgPAQAqjkUUQACSl/SDFZNdjxKoMs4AkiFZMi/1+cS5mNgKFoAFBCAN6ly3p89OBU5reXQpz12aNaknthYZUH0EYN6plsf+3a6+6jcGmz2t+cT2/7l361v6obtq9/xco9hS5jMD84MApEGd2+rpRldrCT4PYHtXByOWgwbmDgFIxuSBMCkGQHJWggPmEQFIhuoPfhIyedkA5hALtAOAUQQAAIxiCCgZPBQewOVFANLAQ+EBXHYEIAU8FB7ADBCAecdD4QHMCAFIBA+FB3C5EYBksIgCgMuL20ABwCgCAABGEQAAMIoAAIBRBAAAjCIAAGAUAQAAowgAABhFAADAKAIAAEYRAAAwigAAgFEEAACMIgAAYBQBAACjCAAAGEUAAMAoAgAARhEAADCKAACAUQQAAIwiAABgFAEAAKMIAAAYRQAAwCgCAABGEQAAMIoAAIBRBAAAjCIAAGAUAQAAowgAABhFAADAKAIAAEYRAAAwigAAgFEEAACMIgAAYBQBAACjCAAAGEUAAMAoAgAARhEAADCKAACAUQQAAIwiAABgFAEAAKMIAAAYRQAAwCgCAABGEQAAMIoAAIBRBAAAjCIAAGAUAQAAowgAABhFAADAKAIAAEYRAAAwigAAgFEEAACMIgAAYBQBAACjCAAAGEUAAMAoAgAARhEAADCKAACAUQQAAIwiAABgFAEAAKMIAAAYRQAAwCgCAABGEQAAMIoAAIBRBAAAjCIAAGAUAQAAowgAABhFAADAKAIAAEYRAAAwigAAgFEEAACMIgAAYBQBAACjCMBcUOeizsUrOSgvvPnxoF7WHCi/Gy/0MtSp5bfHWd/8S0MADp46l3nXarjy72zyrr3P5qsrv6MLIjbfm/K74VxLZJ/vhTrJJW/Z/eaIKzff7vZfKgJwwFRdLXObO/r4X0fXEIPnAd670a6e+KtYq5fvxt+nztVEtkJ4oj9oisTn/WcDcpGtGL/ZH9RF9Pmbr+JrYe/c4Mw3fO7U4HmA+DgcDU4/LlnzH7w5uCAE4ODl3m3v6iPfLkL2/D1g5ak6n7mNc/Gx78bG+fqXiezEeKLbq9k7CVBXBuDUqPgfvUFD5DwDPZLHvfX+U18RH8x9dcr++aK7MTh1wpfnQLbHwaZFAA5eiK7VlgeeCLKreXkod/Av6UUTgnOLcv+3wuZObJxv24Nq2/sv73Y3Q6h7b+m9cYXqivdf3tndCsV5t11jyBrL3ScfDHsiPjc1EjLedtd98gvF3jPi66a2/TIiAAevHAXK3dPnypMArblo5lCmTF3mupv65W+HfJ+zn8ko0OlRcaLbq1saBZoc/p8N4bFuP9/37Eed1IreU72TX5VMLY0CqRMX+t3eU4+Ir9k6aLqsCMBc8OXhnvuFTwwHPc0aVhowKlx+WH7/weFDf1EsdiTsUz4Z3wZzz9NndkJoeh/m4hObuZHqVXn+yXMbj+zsLGVZ2PfE0IvGs4+/K44GkmVGRkI0jGrtfPM7n9z93v1ZfUXVyJfi8iMAcyGqW6i77a6+/d698rucuaLSX2l1bjhy9VX5yteK33potLwqodj3g4jONb3fifGXT54W52rjsZG5+Nhmo3xzVK/M889tbf/h+uZynr/g9kbJFuJw88yJd4oLzjuN+7+VlaBhmLXqO//30c3v/HbeuqLy2ztTBGBelFcCFtznvlHc9ZGB5C7vyGhUngpUbFen6oqi/Gv9SnnkG8Wbf2uwV5TH+C+8mUG15f3DO7vv+P7TNZHlLBtWcbxDXXng75y7plb74vbOu586NVL9oW+OavB5p/u9z5x69G7x4hu5xtH4VKBy351YOI21xXr3e1859ef/3MWh++FvD16IHFo5yjs0P/LMre/o61+effDO+q3X5a5XHg2WZwOV+F3Os/Ft7R0Jm/qRB4f/8aHRsHD1C77skYtshHBTa+GeI6uvX+zsxLAXdaTlVKj5+QSnlonkIiuZP1uEPzi38cn1zUK1dt6bf86nvCV0cHbh6jtWr/03rWuOlwkIzsWKnCyJz8U7X3dFP2x957e3vvOxGPYka443EtMjAHMnz9y5HT3ckffeUbvlpdkNP5V1OlLuN1MnznX19Dn9kyeKr/3v8NBfFMur5QSni5r6MGnAIZ/9wsrSDa2F61sLK97vf400Gd65rRhPjUZf3u09ttt9ZGd3Oc/LWa4XswXi87B3LqsfXvzJdy2s3bqwdr1vtMVf5J8yZ9Q5EReGLnRPd5/8dP+pEzt/80DevsI5MXLBY6YIwHnIvhMvXwzl7R++HBHa3NZ2W9ZW5O035Y3xnQ77zQedf1Gdb8i3/ip8/bvh7HZ5t+tKW0YXf/RWvjnOBec2i9DO/JV5/palTsP7pOeIqXML3n+z1/9mr78eYk3cUpZNdeheTgx2GsLgrK8v560rOz/xrySbzLFO9bujGn3uB6f/sn/qa3Fv3fm8vOobR9N955kv9jwE4DlqtdpoNCqK4oAboOVRTz6+FDwqdK+f9K/w31Hn6uW17nouqmXhpuvsZGeWO1eMR8z3JtdJUt2//eDNES8LIpP5bkF1ym/g5KtTZqDQOIqjnYs7iZhXktUlb5V3fJZFCFO8OTp+SxuNhqqGcvoJSuVpJsr7brIshPDMmZOdpdXV1ZV4UQMTM1Pu1qRcKSj1/dtE1PLnct3CM3lPsukyMn/GCwJervdm/L0RJ7JWhTaOR3vGV/0vakjsOUQkxnjy+/8vrzeWl5dHoynPISqGM4ByoDXPa+vr6ysrK7/4rnfedPyW66971d5w5D23SAFVoKre+8FgcP/nPvPfHjvx8Bc/v7x6RfmbfxmDmyYC4LI839naPH78+K/+6gdvf+2tQd1gr/DnWXsLQJLk736dW818e3fwux/9nXs//vuj0SjLyvnTSW7SZWI9AFmWbW1uHL/llj99+Ev1er6+sZPn+RQjjADmX1EUWZYdWlx44AtfuuvOt3UWlwiA3XkA4x295t7f99nP3XzTsa3tbr1en/8vMYCpqWpRhKWl9t13//wXH3qwudCKdpbf+gdMD3NnWba5fvYd73r3bbfcuLXTY+8PVJ6IZJkfjYqPfez3Gs2FEKa5p6gyTAcghLC4tHL8+PG9YZFnpt8KwA7vywB02s2bb7550O9Zvt3D7l5PREaj0fLK4WPHjhXBSTljEoAJRVEsdlrHjh0b7vUtX/MzvdcTkRCKXq9XlVvJAVyQyU6/1+ulP0/ikpgOQDlbRsTyCSBgGb/71gMAAGYRAI4CAKM4A7AeAFXt9ydrrQEwpCjCYDCwfAXYOcMBUNVGo3Hy+09+/vOfbzVrRVHxB+kBmFDVer3eG4w+fd99rc6S5cVBTZ8BlN+DRvOrX/3qxuY2q4IARoQY88w/+uijZ06fqtVqlleDMB2AEMLSoeU//dIX7v34Jw4tlnMCLX8VgMobrwNRdFqtnd3d977nPTFO+9yFqrD+PICiGC2vXvHxez/2spe99J+96WdGRRw/ECYwMwConnq90Wo118+tv/d9/3p7e6vV7lge/ynvg+eh8OPpYKHf6735LW/+3Y/+zsrqkVbTeheBStrY2nnssRPve997NzY2W60WZ/wEYJzB8QF/v99vt1o33nTTDde/am94wE+FBHAZee/39vY+9an/cvr0GY2xuVAO+V7GPz9RBOAHvPdFUfT7/WI4GE8Q595QoEqk1Vmq1XIRP37AJAjAc01WhjB+azBQVdzo8TwMdj+HqnJiCMAI07eBAoBlBAAAjCIAAGAUAQAAowgAABhFAADAKAIAAEYRAAAwigAAgFEEAACMIgAAYBQBAACjCAAAGEUAAMAoAgAARhEAADCKAACAUQQAAIwiAABgFAEAAKMIAAAYRQAAwCgCAABGEQAAMIoAAIBRBAAAjCIAAGAUAQAAowgAABhFAADAKAIAAEYRAAAwigAAgFEEAACMIgAAYBQBAACjCAAAGEUAAMAoAgAARhEAADCKAACAUQQAAIwiAABgFAEAAKMIAAAYRQAAwCgCAABGEQAAMIoAAIBRBAAAjCIAAGAUAQAAowgAABhFAADAKAIAAEYRAAAwigAAgFEEAACMIgAAYBQBAACjCAAAGEUAAMAoAgAARhEAADCKAACAUQQAAIwiAABgFAEAAKMIAAAYRQAAwCgCAABGEQAAMIoAAIBRBAAAjCIAAGAUAQAAowgAABhFAADAKAIAAEYRAAAwigAAgFEEAACMIgAAYBQBAACjCAAAGEUAAMAoAgAARhEAADCKAACAUQQAAIwiAABgFAEAAKMIAAAYRQAAwCgCAABGEQAAMIoAAIBRBAAAjCIAAGAUAQAAowgAABhFAADAKAIAAEYRAAAwigAAgFEEAACMIgAAYNT/B62I2GUXpHIJAAAAAElFTkSuQmCC', sizes: '512x512', type: 'image/png', purpose: 'any' },
+    ],
+  };
+  const link = document.createElement('link');
+  link.rel = 'manifest';
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
+  document.head.append(link);
+} catch {
+  /* installation non proposée : le menu de Chrome permet quand même « Ajouter à l'écran d'accueil » */
+}
+
+  </script>
+</body>
+</html>
