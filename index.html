@@ -264,6 +264,7 @@ details.help code { background: var(--bg); padding: 2px 6px; border-radius: 6px;
 .syn{margin:6px 0 14px}
 .syn p{margin:0 0 4px;line-height:1.45;opacity:.9;white-space:pre-line}
 .syn p.clamp{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.caption .cap-sub{display:block;opacity:.7;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
   </style>
 </head>
@@ -441,15 +442,14 @@ details.help code { background: var(--bg); padding: 2px 6px; border-radius: 6px;
   <script type="module">
 /* ===== types ===== */
 /** Genres (niveau 1) et styles (niveau 2). Les "thèmes" viendront plus tard. */
-const GENRES = ['Comics', 'Manga', 'Roman', 'Thriller'];
+const GENRES = ['Comics', 'Manga', 'Roman'];
 
-const GENRE_ICONS = { Comics: '🦸', Manga: '🐉', Roman: '📖', Thriller: '🕵️' };
+const GENRE_ICONS = { Comics: '🦸', Manga: '🐉', Roman: '📖' };
 
 const STYLES = {
-  Comics: ['Marvel', 'DC', 'Image', 'Dark Horse', 'BD', 'Autre'],
+  Comics: ['Marvel', 'DC', 'Autre'],
   Manga: ['Shonen', 'Seinen', 'Shojo', 'Josei'],
-  Roman: ['Science-fiction', 'Fantasy', 'Romance', 'Historique', 'Littérature', 'Jeunesse', 'Horreur', 'Autre'],
-  Thriller: ['Policier', 'Psychologique', 'Espionnage', 'Suspense', 'Autre'],
+  Roman: ['Science-fiction', 'Fantasy', 'Romance', 'Thriller', 'Historique', 'Littérature', 'Jeunesse', 'Horreur', 'Autre'],
 };
 
 const STYLE_COLORS = {
@@ -469,6 +469,7 @@ const STYLE_COLORS = {
   Littérature: '#64748b',
   Jeunesse: '#22c55e',
   Horreur: '#991b1b',
+  Thriller: '#f59e0b',
   Policier: '#f59e0b',
   Psychologique: '#7c3aed',
   Espionnage: '#0d9488',
@@ -482,6 +483,19 @@ function styleColor(style) {
 /** Style proposé quand on change de genre à la main */
 function defaultStyle(genre) {
   return genre === 'Manga' ? '' : 'Autre';
+}
+
+/** Ramène un (genre, style) quelconque — anciennes données, fichiers importés — aux choix actuels */
+function normGenreStyle(genre, style) {
+  let g = genre;
+  let s = style || '';
+  if (g === 'Thriller') {
+    g = 'Roman';
+    s = 'Thriller';
+  }
+  if (g === 'Comics' && s !== 'Marvel' && s !== 'DC') s = 'Autre';
+  if (g === 'Roman' && ['Policier', 'Psychologique', 'Espionnage', 'Suspense'].includes(s)) s = 'Thriller';
+  return { genre: g, style: s };
 }
 
 
@@ -657,7 +671,7 @@ function classifyText(text) {
   const t = pad(text);
   if (t.trim() === '') return null;
   for (const [words, genre, style, generic] of RULES) {
-    if (hasAny(t, words)) return { genre, style, generic };
+    if (hasAny(t, words)) return { ...normGenreStyle(genre, style), generic };
   }
   return null;
 }
@@ -669,15 +683,12 @@ function guessComicStyle(publisher, title, extra) {
   const more = pad(extra);
   if (hasAny(pub, ['urban comics', 'dc comics', 'dc', 'vertigo'])) return 'DC';
   if (hasAny(pub, ['panini comics', 'marvel'])) return 'Marvel';
-  if (hasAny(pub, ['image comics', 'image'])) return 'Image';
-  if (hasAny(pub, ['dark horse'])) return 'Dark Horse';
   const dc = hasAny(t, DC_WORDS);
   const marvel = hasAny(t, MARVEL_WORDS);
   if (dc && !marvel) return 'DC';
   if (marvel && !dc) return 'Marvel';
   if (hasAny(more, ['marvel'])) return 'Marvel';
   if (hasAny(more, ['dc comics', 'dc universe'])) return 'DC';
-  if (hasAny(pub, BD_PUBLISHERS) || hasAny(more, ['bande dessinee', 'bandes dessinees', 'bd'])) return 'BD';
   return 'Autre';
 }
 
@@ -743,6 +754,11 @@ function guessFromDescription(description, publisher, title) {
  * (on tombe alors sur Roman / Autre par défaut).
  */
 function guessGenre(publisher, title, categories, description) {
+  const r = guessGenreRaw(publisher, title, categories, description);
+  return { ...r, ...normGenreStyle(r.genre, r.style) };
+}
+
+function guessGenreRaw(publisher, title, categories, description) {
   const pub = pad(publisher);
   const t = pad(title);
   const catText = (categories || []).join(' ');
@@ -1241,6 +1257,10 @@ const KEY = 'comicshelf:books:v1';
  */
 function migrate(b) {
   if (!b || typeof b !== 'object') return null;
+  if (b.genre === 'Thriller') {
+    b.genre = 'Roman';
+    b.style = 'Thriller';
+  }
   if (!GENRES.includes(b.genre)) {
     if (b.type === 'manga') {
       b.genre = 'Manga';
@@ -1254,6 +1274,7 @@ function migrate(b) {
     }
   }
   if (typeof b.style !== 'string') b.style = '';
+  Object.assign(b, normGenreStyle(b.genre, b.style));
   if (b.volume === undefined) b.volume = null;
   delete b.type;
   delete b.universe;
@@ -1522,6 +1543,7 @@ function rowsToBooks(rows, mapping, opts = {}) {
       }
     }
     if (!style) style = genre === 'Comics' ? guessComicStyle(publisher, raw, '') : defaultStyle(genre);
+    ({ genre, style } = normGenreStyle(genre, style));
 
     let series;
     let volume;
@@ -1820,7 +1842,11 @@ function bookTile(b, withCaption) {
     { class: 'item', type: 'button', onclick: () => openDetail(b.id) },
     coverEl(b.cover, b.title),
     b.volume !== null && b.volume !== undefined ? h('span', { class: 'badge' }, `#${b.volume}`) : null,
-    withCaption ? h('span', { class: 'caption' }, b.title) : null,
+    withCaption === 'sub'
+      ? h('span', { class: 'caption' }, b.subtitle || '')
+      : withCaption
+        ? h('span', { class: 'caption' }, `${b.series}${b.volume !== null && b.volume !== undefined ? ' #' + b.volume : ''}`, b.subtitle ? h('small', { class: 'cap-sub' }, b.subtitle) : null)
+        : null,
   );
 }
 
@@ -1953,7 +1979,7 @@ function renderCollection() {
             h('h3', {}, row.series),
             h('span', {}, row.singles ? `${n} livre${plural(n, '', 's')}` : `${n} tome${plural(n, '', 's')}`),
           ),
-          h('div', { class: 'scroller' }, row.books.map((b) => bookTile(b, row.singles))),
+          h('div', { class: 'scroller' }, row.books.map((b) => bookTile(b, row.singles ? true : 'sub'))),
         ),
       );
     }
@@ -2706,7 +2732,7 @@ function renderImport() {
     ['volume', 'Numéro de tome'],
     ['isbn', 'ISBN'],
     ['publisher', 'Éditeur'],
-    ['genre', 'Genre (Comics, Manga, Roman, Thriller)'],
+    ['genre', 'Genre (Comics, Manga, Roman)'],
     ['style', 'Style (Marvel, DC, Science-fiction…)'],
   ];
   for (const [field, label] of FIELDS) {
