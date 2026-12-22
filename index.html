@@ -435,6 +435,10 @@ body[data-theme="roman"] .series-row{border-width:1px;box-shadow:2px 3px 8px var
 .series-add{flex:0 0 auto;min-height:44px;padding:10px 14px;border:2px solid var(--ink);border-radius:var(--radius);background:var(--accent);color:var(--accent-text);font-weight:800;box-shadow:3px 3px 0 var(--shadow)}
 .series-add:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow)}
 .series-add:disabled{opacity:.55}
+.series-actions{display:flex;flex-direction:column;gap:8px;flex:0 0 auto}
+.series-copy{min-height:44px;padding:8px 12px;border:2px solid var(--ink);border-radius:var(--radius);background:var(--card);color:var(--text);font-size:13px;font-weight:700;box-shadow:3px 3px 0 var(--shadow)}
+body[data-theme="roman"] .series-copy{border-width:1px;box-shadow:2px 3px 8px var(--shadow)}
+.series-copy:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow)}
 .series-status{color:var(--muted);font-weight:700;margin:16px 0 0}
 .series-loading{display:flex;align-items:center;gap:12px;color:var(--muted);font-weight:700;margin-top:16px}
 .series-loading .spinner{width:24px;height:24px;flex:0 0 auto}
@@ -2252,6 +2256,37 @@ async function addMissingVolume(book, item, btn) {
   }
 }
 
+/** ISBN-13 d'un tome manquant si une source le donne, sinon null (rien d'inventé) */
+function missingVolumeIsbn(item) {
+  return toIsbn13((item && item.isbn) || '');
+}
+
+async function copyVolumeIsbn(isbn, btn) {
+  let copied = false;
+  try {
+    await navigator.clipboard.writeText(isbn);
+    copied = true;
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = isbn;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.append(ta);
+    ta.select();
+    try { copied = document.execCommand('copy'); } catch { copied = false; }
+    ta.remove();
+  }
+  if (!copied) {
+    toast(`ISBN : ${isbn}`);
+    return;
+  }
+  const label = btn.textContent;
+  btn.textContent = 'ISBN copié ✓';
+  clearTimeout(btn._copyTimer);
+  btn._copyTimer = setTimeout(() => { btn.textContent = label; }, 1800);
+}
+
 function renderSeriesSection(book, container) {
   if (!hasSeries(book)) return;
   const token = ++detailSeriesToken;
@@ -2303,7 +2338,17 @@ function renderSeriesSection(book, container) {
       }
       const addBtn = h('button', { class: 'series-add', type: 'button' }, 'Ajouter');
       addBtn.addEventListener('click', () => addMissingVolume(book, item, addBtn));
-      return h('div', { class: 'series-row missing' }, coverEl(item.cover, label), main, addBtn);
+      const isbn = missingVolumeIsbn(item);
+      const actions = [addBtn];
+      if (isbn) {
+        const copyBtn = h('button', {
+          class: 'series-copy', type: 'button', 'aria-label': `Copier l'ISBN ${isbn}`,
+        }, "Copier l'ISBN");
+        copyBtn.addEventListener('click', () => copyVolumeIsbn(isbn, copyBtn));
+        actions.push(copyBtn);
+      }
+      return h('div', { class: 'series-row missing' }, coverEl(item.cover, label), main,
+        h('div', { class: 'series-actions' }, actions));
     })));
   };
 
