@@ -462,6 +462,35 @@ body[data-theme="roman"] .series-fav{border-width:1px}
 .fav-progress-text{display:block;color:var(--muted);font-size:13px;font-weight:700;margin-top:2px}
 .fav-bar{display:block;height:8px;border:1px solid var(--border);border-radius:999px;background:var(--bg);overflow:hidden;margin-top:7px}
 .fav-bar-fill{height:100%;background:#f5b301;transition:width .35s ease}
+
+/* ---------- v17 : wishlist ---------- */
+.home-wishlist{padding:14px 16px 0}
+.home-wishlist-btn{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:14px 18px;text-align:left;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:18px;font-weight:800;font-size:18px}
+.home-wishlist-btn:active{transform:translateY(1px)}
+.home-wishlist-btn .ico{font-size:28px;line-height:1}
+.home-wishlist-btn .name{flex:1}
+.home-wishlist-btn .count{color:var(--muted);font-size:14px;font-weight:700}
+.home-wishlist-btn .chev{font-size:24px;color:var(--muted)}
+.menu-wishlist-link{margin-top:10px}
+.menu-wishlist-link .count{color:var(--muted);font-size:13px;font-weight:700}
+.series-wish{min-height:44px;padding:8px 12px;border:2px solid var(--ink);border-radius:var(--radius);background:var(--card);color:var(--text);font-size:13px;font-weight:700;box-shadow:3px 3px 0 var(--shadow);white-space:nowrap}
+body[data-theme="roman"] .series-wish{border-width:1px;box-shadow:2px 3px 8px var(--shadow)}
+.series-wish:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow)}
+.series-wish.on{background:var(--accent);color:var(--accent-text)}
+.wishlist-body{display:grid;align-content:start;gap:4px}
+.wishlist-share{margin-top:0}
+.wishlist-list{display:grid;gap:10px;margin-top:16px}
+.wish-row{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--ink);border-radius:var(--radius);padding:10px;box-shadow:3px 3px 0 var(--shadow);color:var(--text)}
+body[data-theme="roman"] .wish-row{border-width:1px;box-shadow:2px 3px 8px var(--shadow)}
+body[data-theme="base"] .wish-row{border:1px solid var(--border);box-shadow:none}
+.wish-row .cover{flex:0 0 52px;width:52px;box-shadow:none}
+.wish-main{flex:1;min-width:0}
+.wish-main b{display:block;overflow-wrap:anywhere}
+.wish-main span{display:block;color:var(--muted);font-size:14px;margin-top:2px;overflow-wrap:anywhere}
+.wish-actions{display:flex;flex-direction:column;gap:8px;flex:0 0 auto}
+.wish-remove{min-height:44px;padding:8px 12px;color:var(--danger);font-size:13px;font-weight:800}
+.wishlist-empty{text-align:center;color:var(--muted);font-weight:700;padding:56px 16px 0}
+.wishlist-empty .big{font-size:44px;margin-bottom:8px}
 </style>
 </head>
 <body data-theme="base">
@@ -483,6 +512,11 @@ body[data-theme="roman"] .series-fav{border-width:1px}
         </button>
       </div>
       <section id="home-favorites" class="home-favorites" hidden aria-label="Collections favorites"></section>
+      <div class="home-wishlist">
+        <button id="home-wishlist" class="home-wishlist-btn" type="button">
+          <span class="ico" aria-hidden="true">🎁</span><span class="name">Wishlist</span><span id="home-wishlist-count" class="count" hidden></span><span class="chev" aria-hidden="true">›</span>
+        </button>
+      </div>
     </section>
 
     <!-- COLLECTION : bibliothèques Comics / Mangas / Romans, tri choisi par Remi -->
@@ -553,6 +587,9 @@ body[data-theme="roman"] .series-fav{border-width:1px}
       </div>
       <h3 class="menu-section-title">Bibliothèques</h3>
       <div id="menu-libraries" class="menu-libraries"></div>
+      <button id="menu-wishlist-open" class="menu-backup-link menu-wishlist-link" type="button">
+        <span aria-hidden="true">🎁</span><span class="name">Wishlist</span><span id="menu-wishlist-count" class="count" hidden></span><span class="chev" aria-hidden="true">›</span>
+      </button>
       <h3 class="menu-section-title">Sauvegarde</h3>
       <button id="menu-backup-open" class="menu-backup-link" type="button">
         <span aria-hidden="true">💾</span><span class="name">Sauvegarde</span><span class="chev" aria-hidden="true">›</span>
@@ -574,6 +611,20 @@ body[data-theme="roman"] .series-fav{border-width:1px}
       <button id="backup-restore" class="btn-outline" type="button">📂 Restaurer une sauvegarde</button>
       <input id="backup-file" type="file" accept="application/json,.json" hidden />
       <p id="backup-status" class="meta" role="status"></p>
+    </div>
+  </section>
+
+  <!-- Écran Wishlist -->
+  <section id="wishlist-view" class="overlay sheet" hidden aria-label="Wishlist">
+    <div class="sheet-bar">
+      <button id="wishlist-close" class="link" type="button">← Retour</button>
+      <strong>🎁 Wishlist</strong>
+      <span></span>
+    </div>
+    <div class="sheet-body wishlist-body">
+      <button id="wishlist-share" class="btn-main wishlist-share" type="button">Partager la liste</button>
+      <div id="wishlist-list" class="wishlist-list"></div>
+      <p id="wishlist-status" class="meta" role="status"></p>
     </div>
   </section>
 
@@ -2259,22 +2310,27 @@ function missingVolumeIsbn(item) {
   return toIsbn13((item && item.isbn) || '');
 }
 
-async function copyVolumeIsbn(isbn, btn) {
-  let copied = false;
+async function copyTextToClipboard(text) {
   try {
-    await navigator.clipboard.writeText(isbn);
-    copied = true;
+    await navigator.clipboard.writeText(text);
+    return true;
   } catch {
     const ta = document.createElement('textarea');
-    ta.value = isbn;
+    ta.value = text;
     ta.setAttribute('readonly', '');
     ta.style.position = 'fixed';
     ta.style.opacity = '0';
     document.body.append(ta);
     ta.select();
+    let copied = false;
     try { copied = document.execCommand('copy'); } catch { copied = false; }
     ta.remove();
+    return copied;
   }
+}
+
+async function copyVolumeIsbn(isbn, btn) {
+  const copied = await copyTextToClipboard(isbn);
   if (!copied) {
     toast(`ISBN : ${isbn}`);
     return;
@@ -2337,7 +2393,7 @@ function renderSeriesSection(book, container) {
       const addBtn = h('button', { class: 'series-add', type: 'button' }, 'Ajouter');
       addBtn.addEventListener('click', () => addMissingVolume(book, item, addBtn));
       const isbn = missingVolumeIsbn(item);
-      const actions = [addBtn];
+      const actions = [addBtn, wishlistButton(book, item)];
       if (isbn) {
         const copyBtn = h('button', {
           class: 'series-copy', type: 'button', 'aria-label': `Copier l'ISBN ${isbn}`,
@@ -2535,6 +2591,349 @@ function renderHomeFavorites() {
     }
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Wishlist : tomes souhaités, partage Noël / anniversaire             */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Une entrée par tome souhaité (ou retiré) :
+ * { key, genre, series, volume, title, isbn, cover, authors, publisher,
+ *   wished, addedAt, updatedAt }.
+ * Les retraits sont conservés (wished:false), comme les favoris, pour que
+ * la fusion d'une ancienne sauvegarde ne ressuscite pas un souhait retiré.
+ * Déduplication : même ISBN, ou même bibliothèque + série + tome.
+ */
+const WISHLIST_KEY = 'planches:wishlist:v1';
+
+function wishlistKeyFor(x) {
+  const isbn = toIsbn13((x && x.isbn) || '');
+  const series = String((x && (x.series || x.title)) || '').trim();
+  const volume = x && x.volume !== null && x.volume !== undefined && x.volume !== '' ? Number(x.volume) : null;
+  if (series && volume !== null && Number.isFinite(volume)) {
+    return `sv:${(x && x.genre) || ''}|${norm(series)}|${volume}`;
+  }
+  if (isbn) return `isbn:${isbn}`;
+  return `st:${(x && x.genre) || ''}|${norm(series)}|${norm((x && x.title) || '')}`;
+}
+
+function normalizeWishlistEntry(x) {
+  if (!x || typeof x !== 'object') return null;
+  const series = String(x.series || x.title || '').trim();
+  if (!series) return null;
+  const volume = x.volume !== null && x.volume !== undefined && x.volume !== '' && Number.isFinite(Number(x.volume))
+    ? Number(x.volume) : null;
+  const entry = {
+    key: String(x.key || ''),
+    genre: GENRES.includes(x.genre) ? x.genre : 'Comics',
+    series,
+    volume,
+    title: String(x.title || '').trim(),
+    isbn: toIsbn13(x.isbn || '') || '',
+    cover: String(x.cover || ''),
+    authors: Array.isArray(x.authors) ? x.authors.map(String) : [],
+    publisher: String(x.publisher || ''),
+    wished: x.wished !== false,
+    addedAt: Number(x.addedAt) || 0,
+    updatedAt: Number(x.updatedAt) || 0,
+  };
+  if (!entry.key) entry.key = wishlistKeyFor(entry);
+  return entry;
+}
+
+function wishlistMatches(a, b) {
+  if (!a || !b) return false;
+  if (a.key && b.key && a.key === b.key) return true;
+  const isbnA = toIsbn13(a.isbn || '');
+  const isbnB = toIsbn13(b.isbn || '');
+  if (isbnA && isbnB && isbnA === isbnB) return true;
+  const volA = a.volume !== null && a.volume !== undefined && a.volume !== '' ? Number(a.volume) : null;
+  const volB = b.volume !== null && b.volume !== undefined && b.volume !== '' ? Number(b.volume) : null;
+  return volA !== null && volA === volB
+    && (!a.genre || !b.genre || a.genre === b.genre)
+    && norm(a.series || a.title) !== ''
+    && norm(a.series || a.title) === norm(b.series || b.title);
+}
+
+function loadWishlistEntries() {
+  try {
+    const data = JSON.parse(localStorage.getItem(WISHLIST_KEY) || '[]');
+    if (!Array.isArray(data)) return [];
+    return data.map(normalizeWishlistEntry).filter(Boolean);
+  } catch { return []; }
+}
+function saveWishlistEntries(list) {
+  try { localStorage.setItem(WISHLIST_KEY, JSON.stringify(list)); return true; }
+  catch { return false; }
+}
+/** Souhaits actifs, série puis tome, pour un affichage et un partage lisibles. */
+function wishlistItems(entries) {
+  return (entries || loadWishlistEntries())
+    .filter((x) => x.wished)
+    .sort((a, b) =>
+      a.series.localeCompare(b.series, 'fr')
+      || (a.volume ?? 9999) - (b.volume ?? 9999)
+      || (a.addedAt || 0) - (b.addedAt || 0));
+}
+function findWishlistEntry(candidate, entries) {
+  return (entries || loadWishlistEntries()).find((x) => wishlistMatches(x, candidate)) || null;
+}
+function isWishlisted(candidate) {
+  const entry = findWishlistEntry(candidate);
+  return !!(entry && entry.wished);
+}
+
+/** Candidat wishlist depuis un tome manquant de « La collection ». */
+function wishlistCandidate(book, item) {
+  return normalizeWishlistEntry({
+    genre: book.genre,
+    series: book.series || book.title,
+    volume: item.volume,
+    title: item.subtitle || '',
+    isbn: missingVolumeIsbn(item) || '',
+    cover: item.cover || '',
+    authors: book.authors || [],
+    publisher: item.publisher || book.publisher || '',
+    wished: true,
+  });
+}
+
+function toggleWishlist(candidate) {
+  const cand = normalizeWishlistEntry({ ...candidate, wished: true });
+  if (!cand) return null;
+  const list = loadWishlistEntries();
+  const entry = findWishlistEntry(cand, list);
+  const now = Date.now();
+  let result;
+  if (entry) {
+    entry.wished = !entry.wished;
+    entry.genre = cand.genre;
+    entry.series = cand.series;
+    entry.volume = cand.volume;
+    if (cand.title) entry.title = cand.title;
+    if (cand.isbn) entry.isbn = cand.isbn;
+    if (cand.cover) entry.cover = cand.cover;
+    if (cand.authors.length) entry.authors = cand.authors;
+    if (cand.publisher) entry.publisher = cand.publisher;
+    if (entry.wished && !entry.addedAt) entry.addedAt = now;
+    entry.updatedAt = now;
+    result = entry;
+  } else {
+    result = { ...cand, addedAt: now, updatedAt: now };
+    list.push(result);
+  }
+  saveWishlistEntries(list);
+  markUnsaved();
+  syncWishlistUi();
+  return result;
+}
+
+/** Fusion wishlist d'une sauvegarde : par tome, l'entrée la plus récente gagne. */
+function mergeWishlist(local, remote) {
+  const out = [];
+  for (const raw of [...(remote || []), ...(local || [])]) {
+    const x = normalizeWishlistEntry(raw);
+    if (!x) continue;
+    const idx = out.findIndex((y) => wishlistMatches(y, x));
+    if (idx === -1) { out.push(x); continue; }
+    const old = out[idx];
+    const winner = (x.updatedAt || 0) >= (old.updatedAt || 0) ? x : old;
+    const loser = winner === x ? old : x;
+    out[idx] = {
+      ...loser,
+      ...winner,
+      title: winner.title || loser.title,
+      isbn: winner.isbn || loser.isbn,
+      cover: winner.cover || loser.cover,
+      authors: winner.authors.length ? winner.authors : loser.authors,
+      publisher: winner.publisher || loser.publisher,
+      addedAt: Math.min(winner.addedAt || Infinity, loser.addedAt || Infinity) === Infinity
+        ? 0 : Math.min(winner.addedAt || Infinity, loser.addedAt || Infinity),
+    };
+  }
+  return out;
+}
+
+/** Retire de la wishlist le tome qui vient d'entrer dans la collection. */
+function removeWishlistForBook(book) {
+  const candidate = {
+    genre: book.genre,
+    series: book.series || book.title,
+    volume: book.volume,
+    title: book.subtitle || '',
+    isbn: book.isbn || '',
+  };
+  const list = loadWishlistEntries();
+  const entry = findWishlistEntry(candidate, list);
+  if (!entry || !entry.wished) return false;
+  entry.wished = false;
+  entry.updatedAt = Date.now();
+  saveWishlistEntries(list);
+  return true;
+}
+
+/** Après une restauration : un souhait déjà possédé n'a plus lieu d'être. */
+function pruneWishlistOwned(allBooks) {
+  const list = loadWishlistEntries();
+  let changed = false;
+  for (const entry of list) {
+    if (!entry.wished) continue;
+    const owned = (allBooks || []).some((b) => wishlistMatches(entry, {
+      genre: b.genre, series: b.series || b.title, volume: b.volume, isbn: b.isbn || '',
+    }));
+    if (owned) {
+      entry.wished = false;
+      entry.updatedAt = Math.max(Date.now(), entry.updatedAt || 0);
+      changed = true;
+    }
+  }
+  if (changed) saveWishlistEntries(list);
+  return changed;
+}
+
+function wishlistShareText(items) {
+  const lines = ["Ma wishlist — Les Planches d'Alexandrie", ''];
+  for (const x of items || []) {
+    let line = `- ${x.series}`;
+    if (x.volume !== null && x.volume !== undefined) line += ` — Tome ${x.volume}`;
+    if (x.title && norm(x.title) !== norm(x.series)) line += ` : ${x.title}`;
+    const isbn = toIsbn13(x.isbn || '');
+    if (isbn) line += ` (ISBN ${isbn})`;
+    lines.push(line);
+  }
+  return lines.join('\n');
+}
+
+function wishlistButton(book, item) {
+  const candidate = wishlistCandidate(book, item);
+  const entry = findWishlistEntry(candidate);
+  const on = !!(entry && entry.wished);
+  const btn = h('button', {
+    class: `series-wish${on ? ' on' : ''}`,
+    type: 'button',
+    'data-wish-key': entry ? entry.key : candidate.key,
+    'data-wish-isbn': candidate.isbn || '',
+    'aria-pressed': on ? 'true' : 'false',
+    'aria-label': on ? 'Retirer de la wishlist' : 'Ajouter à la wishlist',
+  }, on ? '♥ Wishlist ✓' : '♡ Wishlist');
+  btn.addEventListener('click', () => {
+    const result = toggleWishlist(candidate);
+    toast(result && result.wished ? 'Ajouté à la wishlist 🎁' : 'Retiré de la wishlist');
+  });
+  return btn;
+}
+
+function syncWishlistButtons() {
+  const active = wishlistItems();
+  document.querySelectorAll('[data-wish-key]').forEach((el) => {
+    const probe = { key: el.getAttribute('data-wish-key'), isbn: el.getAttribute('data-wish-isbn') || '' };
+    const on = active.some((x) => wishlistMatches(x, probe));
+    el.textContent = on ? '♥ Wishlist ✓' : '♡ Wishlist';
+    el.classList.toggle('on', on);
+    el.setAttribute('aria-pressed', on ? 'true' : 'false');
+    el.setAttribute('aria-label', on ? 'Retirer de la wishlist' : 'Ajouter à la wishlist');
+  });
+}
+
+function renderWishlistCounts() {
+  const n = wishlistItems().length;
+  for (const id of ['home-wishlist-count', 'menu-wishlist-count']) {
+    const el = $(id);
+    if (!el) continue;
+    el.hidden = n === 0;
+    el.textContent = n ? `${n} livre${plural(n, '', 's')}` : '';
+  }
+}
+
+function syncWishlistUi() {
+  renderWishlistCounts();
+  syncWishlistButtons();
+  if (!$('wishlist-view').hidden) renderWishlist();
+}
+
+async function addWishlistItem(entry, btn) {
+  const isbn = toIsbn13(entry.isbn || '');
+  if (isbn && books.some((b) => toIsbn13(b.isbn || '') === isbn)) {
+    removeWishlistForBook({ genre: entry.genre, series: entry.series, volume: entry.volume, isbn });
+    markUnsaved();
+    syncWishlistUi();
+    toast('Déjà dans ta collection ✓');
+    return;
+  }
+  const owned = books
+    .filter((b) => b.genre === entry.genre && norm(b.series || b.title) === norm(entry.series))
+    .sort(byVolume)[0];
+  const rep = owned || {
+    genre: entry.genre, series: entry.series, title: entry.series,
+    authors: entry.authors || [], publisher: entry.publisher || '',
+  };
+  $('wishlist-view').hidden = true;
+  await addMissingVolume(rep, { volume: entry.volume, isbn: entry.isbn || '' }, btn);
+}
+
+function renderWishlist() {
+  const list = wishlistItems();
+  const box = $('wishlist-list');
+  $('wishlist-share').disabled = list.length === 0;
+  if (!list.length) {
+    box.replaceChildren(h('div', { class: 'wishlist-empty' }, h('div', { class: 'big' }, '🎁'), 'Wishlist vide'));
+    return;
+  }
+  box.replaceChildren(...list.map((entry) => {
+    const label = entry.volume !== null && entry.volume !== undefined ? `Tome ${entry.volume}` : entry.series;
+    const sub = entry.title && norm(entry.title) !== norm(entry.series) ? entry.title : '';
+    const main = h('span', { class: 'wish-main' },
+      h('b', {}, entry.volume !== null && entry.volume !== undefined ? `${entry.series} — Tome ${entry.volume}` : entry.series),
+      sub ? h('span', {}, sub) : null,
+      h('span', {}, libraryLabel(entry.genre)),
+    );
+    const addBtn = h('button', { class: 'series-add', type: 'button' }, 'Ajouter');
+    addBtn.addEventListener('click', () => addWishlistItem(entry, addBtn));
+    const actions = [addBtn];
+    const isbn = toIsbn13(entry.isbn || '');
+    if (isbn) {
+      const copyBtn = h('button', {
+        class: 'series-copy', type: 'button', 'aria-label': `Copier l'ISBN ${isbn}`,
+      }, "Copier l'ISBN");
+      copyBtn.addEventListener('click', () => copyVolumeIsbn(isbn, copyBtn));
+      actions.push(copyBtn);
+    }
+    const removeBtn = h('button', { class: 'wish-remove', type: 'button' }, 'Retirer');
+    removeBtn.addEventListener('click', () => {
+      toggleWishlist(entry);
+      toast('Retiré de la wishlist');
+    });
+    return h('div', { class: 'wish-row' }, coverEl(entry.cover, label), main,
+      h('div', { class: 'wish-actions' }, actions, removeBtn));
+  }));
+}
+
+function openWishlist() {
+  $('menu').hidden = true;
+  $('wishlist-status').textContent = '';
+  renderWishlist();
+  $('wishlist-view').hidden = false;
+}
+
+async function shareWishlist() {
+  const items = wishlistItems();
+  if (!items.length) return;
+  const title = "Ma wishlist — Les Planches d'Alexandrie";
+  const text = wishlistShareText(items);
+  if (navigator.share) {
+    try {
+      await navigator.share({ title, text });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+      // Autre échec du partage : on retombe sur la copie.
+    }
+  }
+  const copied = await copyTextToClipboard(text);
+  $('wishlist-status').textContent = copied ? '✅ Liste copiée' : '❌ Partage impossible';
+  if (copied) toast('Liste copiée ✓');
+}
+
 
 /* ===== group ===== */
 
@@ -2890,9 +3289,10 @@ function renderRows(list, rows) {
 }
 
 function renderHome() {
-  // Accueil : bouton Scanner + progression des collections favorites, aucun livre.
+  // Accueil : bouton Scanner + collections favorites + wishlist, aucun livre.
   if (view === 'home') applyTheme('base');
   renderHomeFavorites();
+  renderWishlistCounts();
 }
 
 /** Menu burger ☰ : Accueil + bibliothèques (compteurs + entrée active). */
@@ -3436,7 +3836,9 @@ function saveForm(thenScan) {
   enrichBook(data);
 
   books = [...books, { ...data, id: newId(), addedAt: Date.now(), updatedAt: Date.now() }];
+  removeWishlistForBook(data);
   persist();
+  syncWishlistUi();
 
   closeForm();
   render();
@@ -3601,6 +4003,7 @@ function backupStatus(msg) { $('backup-status').textContent = msg; }
 
 function openMenu() {
   renderMenuLibraries();
+  renderWishlistCounts();
   renderSaveState();
   $('menu').hidden = false;
 }
@@ -3665,16 +4068,17 @@ function mergeCollections(localBooks, remoteBooks, localDeleted = [], remoteDele
   return { books: [...map.values()], deletions };
 }
 function backupPayload() {
-  return JSON.stringify({ app: "Les Planches d'Alexandrie", version: 3, exportedAt: Date.now(), books, deleted: loadDeletions(), favorites: loadFavoriteEntries() }, null, 2);
+  return JSON.stringify({ app: "Les Planches d'Alexandrie", version: 4, exportedAt: Date.now(), books, deleted: loadDeletions(), favorites: loadFavoriteEntries(), wishlist: loadWishlistEntries() }, null, 2);
 }
 function parseBackupPayload(text) {
   const data = JSON.parse(text);
-  if (Array.isArray(data)) return { books: data, deleted: [], favorites: [] };
+  if (Array.isArray(data)) return { books: data, deleted: [], favorites: [], wishlist: [] };
   if (!data || !Array.isArray(data.books)) throw new Error('format inconnu');
   return {
     books: data.books,
     deleted: Array.isArray(data.deleted) ? data.deleted : [],
     favorites: Array.isArray(data.favorites) ? data.favorites : [],
+    wishlist: Array.isArray(data.wishlist) ? data.wishlist : [],
   };
 }
 
@@ -3709,6 +4113,10 @@ async function saveBackupFile() {
   markSaved();
   backupStatus(`✅ ${books.length} livre${plural(books.length, '', 's')} sauvegardé${plural(books.length, '', 's')}`);
 }
+$('home-wishlist').addEventListener('click', openWishlist);
+$('menu-wishlist-open').addEventListener('click', openWishlist);
+$('wishlist-close').addEventListener('click', () => ($('wishlist-view').hidden = true));
+$('wishlist-share').addEventListener('click', shareWishlist);
 $('backup-save').addEventListener('click', saveBackupFile);
 
 $('backup-restore').addEventListener('click', () => $('backup-file').click());
@@ -3723,8 +4131,11 @@ $('backup-file').addEventListener('change', async (e) => {
     books = merged.books;
     saveDeletions(merged.deletions);
     saveFavoriteEntries(mergeFavorites(loadFavoriteEntries(), imported.favorites));
+    saveWishlistEntries(mergeWishlist(loadWishlistEntries(), imported.wishlist));
+    pruneWishlistOwned(books);
     if (!saveBooks(books)) throw new Error('stockage bloqué');
     render();
+    syncWishlistUi();
     renderSaveState();
     renderBackupState();
     const added = Math.max(0, books.length - before);
