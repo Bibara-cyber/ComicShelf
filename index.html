@@ -256,6 +256,15 @@ details.help code { background: var(--bg); padding: 2px 6px; border-radius: 6px;
 .sources { margin: 8px 0 4px; font-size: 13px; color: var(--muted); display: grid; gap: 2px; }
 .center small { font-size: 12px; }
 
+/* Écran simple après un scan */
+.sum-title{margin:14px 0 2px;font-size:22px;line-height:1.2}
+.sum-sub{opacity:.8;margin-bottom:4px}
+.detected{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;padding:10px 12px;border-radius:12px;background:var(--card,#1c1d24);font-weight:600}
+.linkbtn{background:none;border:0;color:var(--accent,#ffb020);font:inherit;font-weight:600;padding:4px 0;cursor:pointer}
+.syn{margin:6px 0 14px}
+.syn p{margin:0 0 4px;line-height:1.45;opacity:.9;white-space:pre-line}
+.syn p.clamp{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+
   </style>
 </head>
 <body>
@@ -672,6 +681,63 @@ function guessComicStyle(publisher, title, extra) {
   return 'Autre';
 }
 
+/* ---- Synopsis : on cherche des indices dans le résumé du livre ---- */
+
+// Mots plutôt propres à un seul univers (on évite les mots ambigus comme thor, flash, robin, loki…)
+const DC_DESC = [
+  'batman', 'superman', 'wonder woman', 'aquaman', 'green lantern', 'justice league', 'harley quinn',
+  'teen titans', 'nightwing', 'catwoman', 'suicide squad', 'supergirl', 'gotham', 'bruce wayne',
+  'clark kent', 'dc comics', 'dc universe', 'metropolis', 'krypton', 'arkham',
+];
+const MARVEL_DESC = [
+  'spider man', 'spiderman', 'peter parker', 'miles morales', 'x men', 'avengers', 'iron man',
+  'tony stark', 'captain america', 'hulk', 'daredevil', 'wolverine', 'deadpool', 'fantastic four',
+  'quatre fantastiques', 'gardiens de la galaxie', 'black panther', 'doctor strange', 'thanos',
+  'ghost rider', 'moon knight', 'marvel', 'tisseur', 'shield', 'wakanda', 'new york', 'mutants',
+].filter((w) => w !== 'new york');
+const MANGA_DESC = ['manga', 'mangas', 'mangaka', 'shonen', 'shounen', 'seinen', 'shojo', 'shoujo', 'josei', 'tankobon', 'anime'];
+const COMICS_DESC = ['comics', 'comic book', 'super heros', 'super heroine', 'superheros', 'super vilain', 'super vilains', 'bande dessinee', 'graphic novel', 'roman graphique'];
+
+// [genre, style, mots]
+const DESC_TOPICS = [
+  ['Thriller', 'Policier', ['meurtre', 'meurtres', 'assassinat', 'assassin', 'tueur', 'enquete', 'enqueteur', 'detective', 'commissaire', 'inspecteur', 'inspectrice', 'cadavre', 'polar', 'roman policier', 'crime', 'crimes', 'criminel', 'serial killer', 'police']],
+  ['Thriller', 'Psychologique', ['psychologique', 'manipulation', 'obsession', 'psychopathe', 'folie', 'huis clos', 'secrets de famille']],
+  ['Thriller', 'Espionnage', ['espion', 'espionne', 'espionnage', 'cia', 'kgb', 'agent secret', 'services secrets', 'mi6', 'dgse']],
+  ['Thriller', 'Suspense', ['thriller', 'suspense', 'angoissant', 'haletant', 'course contre la montre', 'disparition', 'kidnapping', 'enlevement', 'otage']],
+  ['Roman', 'Science-fiction', ['science fiction', 'futur', 'futuriste', 'galaxie', 'vaisseau', 'vaisseaux', 'robot', 'robots', 'extraterrestre', 'extraterrestres', 'planete', 'dystopie', 'dystopique', 'intelligence artificielle', 'espace', 'cyberpunk', 'apres l apocalypse', 'post apocalyptique']],
+  ['Roman', 'Fantasy', ['fantasy', 'magie', 'magicien', 'magicienne', 'sorcier', 'sorciere', 'dragon', 'dragons', 'royaume', 'elfe', 'elfes', 'nain', 'nains', 'epee', 'prophetie', 'sortilege', 'heroic fantasy']],
+  ['Roman', 'Romance', ['romance', 'amour', 'amoureux', 'amoureuse', 'histoire d amour', 'passion', 'coup de foudre', 'sentiments', 'mariage', 'idylle', 'romantique']],
+  ['Roman', 'Historique', ['historique', 'moyen age', 'seconde guerre mondiale', 'premiere guerre mondiale', 'revolution francaise', 'xviiie', 'xixe', 'xviie', 'antiquite', 'napoleon', 'occupation', 'resistance']],
+  ['Roman', 'Horreur', ['horreur', 'epouvante', 'vampire', 'vampires', 'fantome', 'fantomes', 'zombie', 'zombies', 'hante', 'hantee', 'malediction', 'demon', 'demons', 'cauchemar', 'creature']],
+  ['Roman', 'Jeunesse', ['enfants', 'collegien', 'collegienne', 'ecole', 'a partir de', 'pour les jeunes', 'adolescent', 'adolescente', 'adolescents', 'jeunes lecteurs', 'young adult']],
+];
+
+/** Devine { genre, style, score } d'après le synopsis, ou null s'il n'y a aucun indice */
+function guessFromDescription(description, publisher, title) {
+  const d = pad(String(description || '').slice(0, 1500));
+  if (d.trim() === '') return null;
+  const count = (words) => words.filter((w) => d.includes(` ${w} `)).length;
+
+  const manga = count(MANGA_DESC);
+  if (manga) return { genre: 'Manga', style: ['shonen', 'shounen'].some((w) => d.includes(` ${w} `)) ? 'Shonen' : d.includes(' seinen ') ? 'Seinen' : ['shojo', 'shoujo'].some((w) => d.includes(` ${w} `)) ? 'Shojo' : d.includes(' josei ') ? 'Josei' : '', score: 2 };
+
+  const dc = count(DC_DESC);
+  const marvel = count(MARVEL_DESC);
+  if (dc || marvel) {
+    return { genre: 'Comics', style: dc > marvel ? 'DC' : marvel > dc ? 'Marvel' : guessComicStyle(publisher, title, description), score: 3 };
+  }
+  if (count(COMICS_DESC)) {
+    return { genre: 'Comics', style: guessComicStyle(publisher, title, description), score: 2 };
+  }
+
+  let best = null;
+  for (const [genre, style, words] of DESC_TOPICS) {
+    const score = count(words);
+    if (score && (!best || score > best.score)) best = { genre, style, score };
+  }
+  return best;
+}
+
 /**
  * Devine { genre, style, certain }. `certain` vaut false quand aucun indice n'a été trouvé
  * (on tombe alors sur Roman / Autre par défaut).
@@ -684,7 +750,13 @@ function guessGenre(publisher, title, categories, description) {
 
   if (hit && hit.genre === 'Manga') return { genre: 'Manga', style: hit.style, certain: true };
   if (hit && hit.genre === 'Comics') {
-    return { genre: 'Comics', style: hit.style || guessComicStyle(publisher, title, catText), certain: true };
+    let style = hit.style || guessComicStyle(publisher, title, catText);
+    if (style === 'BD' || style === 'Autre') {
+      // catégorie vague (« bandes dessinées ») : le synopsis peut préciser Marvel / DC
+      const fd = guessFromDescription(description, publisher, title);
+      if (fd && fd.genre === 'Comics' && (fd.style === 'Marvel' || fd.style === 'DC')) style = fd.style;
+    }
+    return { genre: 'Comics', style, certain: true };
   }
   if (hasAny(pub, MANGA_PUBLISHERS) || hasAny(t, MANGA_WORDS) || t.includes(' manga ')) {
     return { genre: 'Manga', style: '', certain: true };
@@ -692,12 +764,21 @@ function guessGenre(publisher, title, categories, description) {
   if (hasAny(pub, US_COMIC_PUBLISHERS) || hasAny(t, DC_WORDS) || hasAny(t, MARVEL_WORDS)) {
     return { genre: 'Comics', style: guessComicStyle(publisher, title, catText), certain: true };
   }
+  const fromDesc = guessFromDescription(description, publisher, title);
+  // Un synopsis qui parle clairement de super-héros ou de manga l'emporte sur un éditeur de BD généraliste
+  if (fromDesc && (fromDesc.genre === 'Comics' || fromDesc.genre === 'Manga') && fromDesc.score >= 2) {
+    return { genre: fromDesc.genre, style: fromDesc.style, certain: true };
+  }
   const bd = hasAny(pub, BD_PUBLISHERS);
+  // Éditeur de BD généraliste mais synopsis très net (polar, SF…) : on suit le synopsis
+  if (bd && fromDesc && fromDesc.score >= 2 && fromDesc.genre !== 'Comics' && fromDesc.genre !== 'Manga' && !(hit && !hit.generic)) {
+    return { genre: fromDesc.genre, style: fromDesc.style, certain: true };
+  }
+  if (hit && hit.generic && fromDesc && !bd) return { genre: fromDesc.genre, style: fromDesc.style, certain: fromDesc.score >= 2 };
   if (hit && !(hit.generic && bd)) return { genre: hit.genre, style: hit.style, certain: true };
   if (bd) return { genre: 'Comics', style: 'BD', certain: true };
 
-  const d = pad(String(description || '').slice(0, 800));
-  if (hasAny(d, ['thriller', 'polar', 'roman policier'])) return { genre: 'Thriller', style: 'Suspense', certain: true };
+  if (fromDesc) return { genre: fromDesc.genre, style: fromDesc.style, certain: fromDesc.score >= 2 };
   return { genre: 'Roman', style: 'Autre', certain: false };
 }
 
@@ -2247,9 +2328,9 @@ function renderForm() {
         'div',
         { class: `banner${s.found ? '' : ' warn'}` },
         s.found
-          ? 'Livre trouvé. Vérifie les infos détectées et corrige-les si besoin.'
+          ? 'Livre trouvé ✓'
           : 'Aucun résultat pour cet ISBN. Remplis les infos à la main, ou réessaie la recherche.',
-        s.log.length
+        s.log.length && !s.found
           ? h(
               'div',
               { class: 'sources' },
@@ -2289,6 +2370,36 @@ function renderForm() {
   }
 
   body.append(h('div', { class: 'form-cover' }, coverEl(d.cover, d.title || 'Couverture indisponible')));
+
+  // Écran simple : livre trouvé -> résumé + synopsis + un seul bouton. « Modifier » ouvre tous les champs.
+  const simple = !s.editingId && !s.manual && s.found && !s.edit && (d.series || d.title);
+  if (simple) {
+    const tome = s.volumeText ? ` · Tome ${s.volumeText}` : '';
+    body.append(
+      h('h2', { class: 'sum-title' }, `${d.series || d.title}${tome}`),
+      ...(d.subtitle ? [h('div', { class: 'sum-sub' }, d.subtitle)] : []),
+      h('div', { class: 'meta' }, [(d.authors || []).join(', '), d.publisher, (d.publishedDate || '').slice(0, 4)].filter(Boolean).join('  ·  ') || `ISBN ${d.isbn}`),
+      h(
+        'div',
+        { class: 'detected' },
+        h('span', {}, `${GENRE_ICONS[d.genre]} ${d.genre}${d.style ? ' · ' + d.style : ''}`),
+        h('button', { type: 'button', class: 'linkbtn', onclick: () => { s.edit = true; renderForm(); } }, '✏️ Modifier'),
+      ),
+    );
+    if (d.description) {
+      body.append(
+        h('div', { class: 'syn' },
+          h('p', { class: s.synOpen ? '' : 'clamp' }, d.description),
+          h('button', { type: 'button', class: 'linkbtn', onclick: () => { s.synOpen = !s.synOpen; renderForm(); } }, s.synOpen ? 'Réduire' : 'Lire la suite'),
+        ),
+      );
+    }
+    body.append(
+      h('button', { class: 'btn-main', type: 'button', onclick: () => saveForm(false) }, 'Ajouter à ma collection'),
+      h('button', { class: 'btn-outline', type: 'button', onclick: () => saveForm(true) }, 'Ajouter et scanner le suivant'),
+    );
+    return;
+  }
 
   // Genre
   body.append(h('label', { class: 'lbl' }, 'Genre'));
