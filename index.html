@@ -523,6 +523,26 @@ function isbn13to10(s13) {
   return core + (check === 10 ? 'X' : String(check));
 }
 
+/** Explique pourquoi un texte n'est pas un ISBN valide (null s'il est valide) */
+function diagnoseIsbn(raw) {
+  const s = cleanIsbn(raw);
+  if (toIsbn13(s)) return null;
+  if (s.length === 0) return 'Rien n’a été saisi.';
+  if (s.length !== 10 && s.length !== 13) {
+    return `Le code « ${s} » a ${s.length} chiffre${s.length > 1 ? 's' : ''} : il en faut 10 ou 13.`;
+  }
+  if (s.length === 13 && !s.startsWith('978') && !s.startsWith('979')) {
+    return `Le code « ${s} » ne commence pas par 978 ou 979 : ce n’est pas le code ISBN du livre.`;
+  }
+  return `Le code « ${s} » a la bonne longueur mais sa clé de contrôle est fausse (une erreur de lecture ou de frappe ?).`;
+}
+
+/** Texte nettoyé si ça ressemble à un ISBN (10 ou 13 caractères) mais que la clé est fausse */
+function looseIsbn(raw) {
+  const s = cleanIsbn(raw);
+  return s.length === 10 || s.length === 13 ? s : null;
+}
+
 
 /* ===== classify ===== */
 /**
@@ -1870,13 +1890,23 @@ $('fab').addEventListener('click', () => openScan());
 
 $('home-scan').addEventListener('click', () => openScan());
 $('home-isbn').addEventListener('input', () => ($('home-hint').textContent = ''));
+let homeForced = '';
 $('home-form').addEventListener('submit', (e) => {
   e.preventDefault();
-  const isbn = toIsbn13($('home-isbn').value);
+  const raw = $('home-isbn').value;
+  let isbn = toIsbn13(raw);
   if (!isbn) {
-    $('home-hint').textContent = 'Code invalide : un ISBN a 10 ou 13 chiffres (il commence par 978 ou 979).';
-    return;
+    const loose = looseIsbn(raw);
+    if (loose && homeForced === loose) {
+      isbn = loose; // 2e validation du même code : on cherche quand même
+    } else {
+      homeForced = loose || '';
+      $('home-hint').textContent =
+        diagnoseIsbn(raw) + (loose ? ' Appuie encore sur « Chercher » pour essayer quand même.' : '');
+      return;
+    }
   }
+  homeForced = '';
   $('home-hint').textContent = '';
   $('home-isbn').value = '';
   openForm({ isbn });
@@ -1980,6 +2010,8 @@ async function openScan() {
   }
   const canvas = document.createElement('canvas');
   let lastWarn = 0;
+  let lastBad = '';
+  let badCount = 0;
 
   const tick = async () => {
     if (state.stopped) return;
@@ -1988,7 +2020,9 @@ async function openScan() {
         let code = null;
         if (detector) {
           const found = await detector.detect(video);
-          code = found.length ? found[0].rawValue : null;
+          // plusieurs codes possibles dans l'image : on garde le premier qui est un ISBN valide
+          const valid = found.find((f) => toIsbn13(f.rawValue));
+          code = valid ? valid.rawValue : found.length ? found[0].rawValue : null;
         } else {
           code = await zxingDecode(video, canvas);
         }
@@ -1999,9 +2033,15 @@ async function openScan() {
             openForm({ isbn });
             return;
           }
-          if (Date.now() - lastWarn > 2500) {
+          const shown = String(code).replace(/\s/g, '');
+          if (shown === lastBad) badCount++; else { lastBad = shown; badCount = 1; }
+          if (Date.now() - lastWarn > 1500) {
             lastWarn = Date.now();
-            setHint('Ce code-barres n’est pas un ISBN. Cherche celui qui commence par 978 ou 979.');
+            setHint(
+              diagnoseIsbn(code) +
+                (badCount >= 3 ? ' Lecture stable : tape-le dans la case ci-dessous si c’est bien le bon.' : ' Je continue de chercher…')
+            );
+            if (badCount >= 3) $('manual-isbn').value = shown;
           }
         }
       }
@@ -2025,13 +2065,22 @@ function closeScan() {
 
 $('scan-close').addEventListener('click', closeScan);
 
+let manualForced = '';
 $('manual-form').addEventListener('submit', (e) => {
   e.preventDefault();
-  const isbn = toIsbn13($('manual-isbn').value);
+  const raw = $('manual-isbn').value;
+  let isbn = toIsbn13(raw);
   if (!isbn) {
-    setHint('ISBN invalide : vérifie les 10 ou 13 chiffres.');
-    return;
+    const loose = looseIsbn(raw);
+    if (loose && manualForced === loose) {
+      isbn = loose;
+    } else {
+      manualForced = loose || '';
+      setHint(diagnoseIsbn(raw) + (loose ? ' Appuie encore sur OK pour essayer quand même.' : ''));
+      return;
+    }
   }
+  manualForced = '';
   $('manual-isbn').value = '';
   closeScan();
   openForm({ isbn });
