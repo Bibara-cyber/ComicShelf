@@ -221,26 +221,95 @@ details.help code { background: var(--bg); padding: 2px 6px; border-radius: 6px;
 .check input { width: 20px; height: 20px; accent-color: var(--accent); }
 .sample-title { margin: 18px 0 0; font-size: 14px; }
 
+/* ---------- Accueil ---------- */
+.home-sub { margin: 4px 0 0; font-size: 14px; }
+.home { padding: 12px 16px 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.hero, .home > * { min-width: 0; }
+.hero { display: flex; align-items: center; gap: 16px; width: 100%; text-align: left; border-radius: 22px; padding: 24px 20px; }
+.hero-ico { font-size: 36px; line-height: 1; }
+.hero-scan { background: var(--accent); color: var(--accent-text); box-shadow: 0 8px 22px rgba(255, 176, 32, 0.22); }
+.hero-scan b { display: block; font-size: 21px; }
+.hero-scan small { display: block; opacity: 0.75; margin-top: 3px; font-size: 13px; }
+.hero-code { display: block; background: var(--card); border: 1px solid var(--border); padding: 20px; }
+.hero-code label { display: flex; align-items: center; gap: 12px; font-size: 19px; margin-bottom: 14px; }
+.hero-code .hero-ico { font-size: 28px; }
+.home-empty { color: var(--muted); text-align: center; font-size: 14px; line-height: 1.5; padding: 14px 12px 0; margin: 0; }
+.home .series-title, .home .scroller { padding-left: 0; padding-right: 0; }
+.home .series-title { margin-top: 10px; }
+
+/* ---------- Collection : genres et styles ---------- */
+.genre-bar { display: flex; gap: 8px; overflow-x: auto; padding: 8px 0 8px; scrollbar-width: none; }
+.genre-bar::-webkit-scrollbar { display: none; }
+.gchip { flex: 0 0 auto; background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 7px 14px; font-weight: 700; font-size: 14px; }
+.gchip.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.gn { opacity: 0.65; font-weight: 600; }
+.genre-header { display: flex; align-items: center; gap: 10px; padding: 26px 16px 2px; font-size: 22px; font-weight: 800; }
+.genre-header .name { flex: 1; }
+.genre-header .count { color: var(--muted); font-size: 14px; font-weight: 400; }
+.group-header { padding-top: 14px; }
+.item { text-align: left; }
+.caption { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 5px; font-size: 11px; line-height: 1.3; color: var(--muted); }
+.empty .btn-main { margin-top: 20px; }
+
+/* ---------- Formulaire ---------- */
+.segment.seg4 button { font-size: 12.5px; padding: 10px 0; }
+.sources { margin: 8px 0 4px; font-size: 13px; color: var(--muted); display: grid; gap: 2px; }
+.center small { font-size: 12px; }
+
   </style>
 </head>
 <body>
   <div id="app">
-    <header class="top">
-      <div class="top-line">
-        <h1 id="heading">Comics</h1>
-        <span id="total" class="muted"></span>
-        <button id="menu-btn" class="icon-btn" aria-label="Menu">⋯</button>
+    <!-- ACCUEIL : scanner ou saisir un code -->
+    <section id="view-home" class="view">
+      <header class="top">
+        <div class="top-line">
+          <h1>ComicShelf</h1>
+          <span id="home-count" class="muted"></span>
+          <button id="menu-btn-home" class="icon-btn" aria-label="Menu">⋯</button>
+        </div>
+        <p class="muted home-sub">Ajoute un livre à ta collection</p>
+      </header>
+
+      <div class="home">
+        <button id="home-scan" class="hero hero-scan" type="button">
+          <span class="hero-ico">📷</span>
+          <span><b>Scanner un livre</b><small>Vise le code-barres au dos du livre</small></span>
+        </button>
+
+        <form id="home-form" class="hero hero-code">
+          <label for="home-isbn"><span class="hero-ico">⌨️</span><b>Saisir le code (ISBN)</b></label>
+          <div class="manual">
+            <input id="home-isbn" inputmode="numeric" placeholder="Ex. 978-2-07-054127-0" autocomplete="off" />
+            <button type="submit" class="btn-accent">Chercher</button>
+          </div>
+          <p id="home-hint" class="meta"></p>
+        </form>
+
+        <div id="home-recent"></div>
       </div>
-      <input id="search" class="search" type="search" placeholder="Rechercher…" autocomplete="off" />
-    </header>
+    </section>
 
-    <main id="list"></main>
+    <!-- COLLECTION : genre, puis style, puis série -->
+    <section id="view-coll" class="view" hidden>
+      <header class="top">
+        <div class="top-line">
+          <h1>Ma collection</h1>
+          <span id="total" class="muted"></span>
+          <button id="menu-btn" class="icon-btn" aria-label="Menu">⋯</button>
+        </div>
+        <input id="search" class="search" type="search" placeholder="Rechercher…" autocomplete="off" />
+        <div id="genre-bar" class="genre-bar"></div>
+      </header>
 
-    <button id="fab" class="fab">📷&nbsp; Scanner</button>
+      <main id="list"></main>
+
+      <button id="fab" class="fab">📷&nbsp; Scanner</button>
+    </section>
 
     <nav class="tabs">
-      <button id="tab-comic" class="tab" data-tab="comic"><span>🦸</span>Comics</button>
-      <button id="tab-manga" class="tab" data-tab="manga"><span>🐉</span>Mangas</button>
+      <button class="tab" data-view="home"><span>🏠</span>Accueil</button>
+      <button class="tab" data-view="coll"><span>📚</span>Collection</button>
     </nav>
   </div>
 
@@ -360,18 +429,48 @@ details.help code { background: var(--bg); padding: 2px 6px; border-radius: 6px;
 
   <script type="module">
 /* ===== types ===== */
-const COMIC_UNIVERSES = ['DC', 'Marvel', 'Image', 'Dark Horse', 'Autre'];
+/** Genres (niveau 1) et styles (niveau 2). Les "thèmes" viendront plus tard. */
+const GENRES = ['Comics', 'Manga', 'Roman', 'Thriller'];
 
-const UNIVERSE_COLORS = {
-  DC: '#2f6bff',
-  Marvel: '#e23636',
-  Image: '#16a34a',
-  'Dark Horse': '#9333ea',
-  Autre: '#64748b',
+const GENRE_ICONS = { Comics: '🦸', Manga: '🐉', Roman: '📖', Thriller: '🕵️' };
+
+const STYLES = {
+  Comics: ['Marvel', 'DC', 'Image', 'Dark Horse', 'BD', 'Autre'],
+  Manga: ['Shonen', 'Seinen', 'Shojo', 'Josei'],
+  Roman: ['Science-fiction', 'Fantasy', 'Romance', 'Historique', 'Littérature', 'Jeunesse', 'Horreur', 'Autre'],
+  Thriller: ['Policier', 'Psychologique', 'Espionnage', 'Suspense', 'Autre'],
 };
 
-function universeColor(universe) {
-  return UNIVERSE_COLORS[universe] || UNIVERSE_COLORS.Autre;
+const STYLE_COLORS = {
+  Marvel: '#e23636',
+  DC: '#2f6bff',
+  Image: '#16a34a',
+  'Dark Horse': '#9333ea',
+  BD: '#f97316',
+  Shonen: '#ef4444',
+  Seinen: '#475569',
+  Shojo: '#ec4899',
+  Josei: '#d946ef',
+  'Science-fiction': '#06b6d4',
+  Fantasy: '#a855f7',
+  Romance: '#ec4899',
+  Historique: '#a16207',
+  Littérature: '#64748b',
+  Jeunesse: '#22c55e',
+  Horreur: '#991b1b',
+  Policier: '#f59e0b',
+  Psychologique: '#7c3aed',
+  Espionnage: '#0d9488',
+  Suspense: '#dc2626',
+};
+
+function styleColor(style) {
+  return STYLE_COLORS[style] || '#64748b';
+}
+
+/** Style proposé quand on change de genre à la main */
+function defaultStyle(genre) {
+  return genre === 'Manga' ? '' : 'Autre';
 }
 
 
@@ -414,43 +513,68 @@ function toIsbn13(raw) {
   return null;
 }
 
+/** ISBN-13 en 978… -> ISBN-10 (la BnF indexe l'ISBN tel qu'imprimé : avant 2007, souvent un ISBN-10) */
+function isbn13to10(s13) {
+  if (!/^978\d{10}$/.test(s13)) return null;
+  const core = s13.slice(3, 12);
+  let sum = 0;
+  for (let i = 0; i < 9; i++) sum += Number(core[i]) * (10 - i);
+  const check = (11 - (sum % 11)) % 11;
+  return core + (check === 10 ? 'X' : String(check));
+}
+
 
 /* ===== classify ===== */
 /**
- * Détection automatique : l'utilisateur peut toujours corriger sur l'écran de validation.
+ * Détection automatique du genre (Comics, Manga, Roman, Thriller) et du style (Marvel, DC,
+ * Science-fiction, Policier…). Tout est corrigeable à la main sur l'écran de validation.
  */
 
+/** Version "comparable" d'un texte : sans accents, minuscules, sans ponctuation */
+function norm(s) {
+  return String(s || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+// Toutes les listes sont en forme "comparable" et cherchées comme MOTS ENTIERS.
 const MANGA_PUBLISHERS = [
-  'kana', 'kurokawa', 'ki-oon', 'kioon', 'pika', 'kazé', 'kaze', 'crunchyroll',
-  'tonkam', 'akata', 'meian', 'mangetsu', 'doki-doki', 'soleil manga',
-  'panini manga', 'glénat manga', 'glenat manga', 'shueisha', 'kodansha',
-  'shogakukan', 'viz', 'vega', 'nobi nobi', 'omaké', 'omake', 'taifu',
-  'black box', 'isan manga', 'delcourt/tonkam', 'noeve grafx', 'kbooks',
+  'kana', 'kurokawa', 'ki oon', 'kioon', 'pika', 'kaze', 'crunchyroll', 'tonkam', 'akata',
+  'meian', 'mangetsu', 'doki doki', 'soleil manga', 'panini manga', 'glenat manga', 'shueisha',
+  'kodansha', 'shogakukan', 'viz', 'vega', 'nobi nobi', 'omake', 'taifu', 'black box',
+  'isan manga', 'noeve grafx', 'kbooks', 'delcourt tonkam',
 ];
 
-const COMIC_PUBLISHERS = [
-  'urban comics', 'panini comics', 'marvel', 'dc comics', 'dc ', 'image comics',
-  'dark horse', 'semic', 'delcourt comics', 'hi comics', 'huginn', 'vertigo',
-  'idw', 'boom', 'dynamite', 'titan comics',
+const US_COMIC_PUBLISHERS = [
+  'urban comics', 'panini comics', 'marvel', 'dc comics', 'dc', 'image comics', 'image',
+  'dark horse', 'semic', 'delcourt comics', 'hi comics', 'huginn muninn', 'vertigo', 'idw',
+  'boom', 'dynamite', 'titan comics',
+];
+
+const BD_PUBLISHERS = [
+  'dargaud', 'dupuis', 'casterman', 'le lombard', 'lombard', 'delcourt', 'soleil', 'futuropolis',
+  'humanoides associes', 'vents d ouest', 'bamboo', 'paquet', 'rue de sevres', 'cornelius',
+  'l association', 'fluide glacial', 'sarbacane', 'jungle', 'glenat', '12 bis', 'ankama',
 ];
 
 const DC_WORDS = [
-  'batman', 'superman', 'wonder woman', 'aquaman', 'green lantern', 'justice league',
-  'joker', 'harley quinn', 'teen titans', 'watchmen', 'sandman', 'nightwing',
-  'catwoman', 'suicide squad', 'flash', 'robin', 'supergirl', 'shazam', 'gotham',
-  'swamp thing', 'green arrow', 'cyborg', 'doomsday', 'dceased',
+  'batman', 'superman', 'wonder woman', 'aquaman', 'green lantern', 'justice league', 'joker',
+  'harley quinn', 'teen titans', 'watchmen', 'sandman', 'nightwing', 'catwoman', 'suicide squad',
+  'flash', 'supergirl', 'shazam', 'gotham', 'swamp thing', 'green arrow', 'cyborg', 'doomsday',
+  'dceased', 'robin',
 ];
 
 const MARVEL_WORDS = [
-  'spider-man', 'spiderman', 'x-men', 'avengers', 'iron man', 'captain america',
-  'thor', 'hulk', 'daredevil', 'wolverine', 'deadpool', 'fantastic four',
-  'quatre fantastiques', 'gardiens de la galaxie', 'guardians of the galaxy',
-  'black panther', 'venom', 'punisher', 'doctor strange', 'thanos', 'ms. marvel',
-  'miles morales', 'ghost rider', 'moon knight', 'secret wars', 'civil war',
-  'infinity gauntlet', 'carnage', 'loki', 'eternals',
+  'spider man', 'spiderman', 'x men', 'avengers', 'iron man', 'captain america', 'thor', 'hulk',
+  'daredevil', 'wolverine', 'deadpool', 'fantastic four', 'quatre fantastiques',
+  'gardiens de la galaxie', 'guardians of the galaxy', 'black panther', 'venom', 'punisher',
+  'doctor strange', 'thanos', 'ms marvel', 'miles morales', 'ghost rider', 'moon knight',
+  'secret wars', 'infinity gauntlet', 'carnage', 'loki', 'eternals',
 ];
 
-// Grandes sagas de mangas (forme "comparable", cherchées comme mots entiers dans le titre)
 const MANGA_WORDS = [
   'dragon ball', 'one piece', 'naruto', 'bleach', 'berserk', 'death note', 'fairy tail',
   'hunter x hunter', 'attack on titan', 'l attaque des titans', 'my hero academia',
@@ -459,51 +583,109 @@ const MANGA_WORDS = [
   'blue lock', 'spy x family', 'vinland saga', '20th century boys', 'akira', 'initial d',
   'kenshin', 'sailor moon', 'tokyo revengers', 'haikyu', 'black clover', 'dr stone',
   'the promised neverland', 'golden kamuy', 'dorohedoro', 'solo leveling', 'gantz',
-  'hokuto no ken', 'ken le survivant', 'detective conan', 'conan', 'fruits basket',
-  'cardcaptor sakura', 'ranma', 'nausicaa', 'sakamoto days', 'dandadan', 'kaiju n 8',
-  'oshi no ko', 'frieren', 'mashle', 'bakuman', 'gto', 'monster', 'pluto', 'blame',
+  'hokuto no ken', 'ken le survivant', 'detective conan', 'fruits basket', 'cardcaptor sakura',
+  'ranma', 'nausicaa', 'sakamoto days', 'dandadan', 'kaiju n 8', 'oshi no ko', 'frieren',
+  'mashle', 'bakuman', 'gto', 'pluto',
 ];
 
-function has(text, list) {
-  return list.some((w) => text.includes(w));
+const hasAny = (paddedText, words) => words.some((w) => paddedText.includes(` ${w} `));
+const pad = (s) => ` ${norm(s)} `;
+
+/**
+ * Règles par mot-clé sur les catégories / sujets / cellules d'un fichier.
+ * L'ORDRE COMPTE : la première règle qui correspond l'emporte.
+ * [mots, genre, style (null = à deviner), générique ?]
+ */
+const RULES = [
+  [['manga', 'mangas'], 'Manga', '', false],
+  [['shonen', 'shounen'], 'Manga', 'Shonen', false],
+  [['seinen'], 'Manga', 'Seinen', false],
+  [['shojo', 'shoujo'], 'Manga', 'Shojo', false],
+  [['josei'], 'Manga', 'Josei', false],
+  [['marvel'], 'Comics', 'Marvel', false],
+  [['dc comics', 'dc universe'], 'Comics', 'DC', false],
+  [['image comics'], 'Comics', 'Image', false],
+  [['dark horse'], 'Comics', 'Dark Horse', false],
+  [['comics', 'comic', 'graphic novel', 'graphic novels', 'roman graphique', 'romans graphiques', 'super heros', 'superhero', 'superheroes'], 'Comics', null, true],
+  [['bande dessinee', 'bandes dessinees', 'bd'], 'Comics', 'BD', false],
+  [['psychological', 'psychologique', 'thriller psychologique'], 'Thriller', 'Psychologique', false],
+  [['policier', 'policiers', 'roman policier', 'romans policiers', 'polar', 'polars', 'roman noir', 'crime', 'detective', 'mystery', 'enquete'], 'Thriller', 'Policier', false],
+  [['espionnage', 'spy', 'spies'], 'Thriller', 'Espionnage', false],
+  [['thriller', 'thrillers', 'suspense'], 'Thriller', 'Suspense', false],
+  [['science fiction', 'science fiction fantasy', 'sf', 'cyberpunk', 'space opera', 'dystopie', 'dystopian', 'anticipation'], 'Roman', 'Science-fiction', false],
+  [['fantasy', 'fantastique', 'heroic fantasy', 'high fantasy'], 'Roman', 'Fantasy', false],
+  [['romance', 'sentimental', 'sentimentale', 'roman sentimental', 'love stories'], 'Roman', 'Romance', false],
+  [['historique', 'historical', 'roman historique', 'historical fiction'], 'Roman', 'Historique', false],
+  [['horreur', 'horror', 'epouvante', 'terreur'], 'Roman', 'Horreur', false],
+  [['jeunesse', 'juvenile', 'young adult', 'enfants', 'ado'], 'Roman', 'Jeunesse', false],
+  [['fiction', 'litterature', 'roman', 'romans', 'novel', 'novels', 'literary'], 'Roman', 'Littérature', true],
+];
+
+/** Renvoie { genre, style, generic } ou null si le texte ne dit rien d'exploitable */
+function classifyText(text) {
+  const t = pad(text);
+  if (t.trim() === '') return null;
+  for (const [words, genre, style, generic] of RULES) {
+    if (hasAny(t, words)) return { genre, style, generic };
+  }
+  return null;
 }
 
-function hasWord(title, list) {
-  const t = ` ${norm(title)} `;
-  return list.some((w) => t.includes(` ${w} `));
-}
-
-/** Renvoie 'comic' ou 'manga' */
-function guessType(publisher, title, categories) {
-  const p = (publisher + ' ').toLowerCase();
-  const t = title.toLowerCase();
-  const cats = (categories || []).join(' ').toLowerCase();
-
-  if (has(p, MANGA_PUBLISHERS)) return 'manga';
-  if (has(p, COMIC_PUBLISHERS)) return 'comic';
-  if (cats.includes('manga') || t.includes('manga')) return 'manga';
-  if (has(t, DC_WORDS) || has(t, MARVEL_WORDS)) return 'comic';
-  if (hasWord(title, MANGA_WORDS)) return 'manga';
-  return 'comic';
-}
-
-function guessUniverse(publisher, title, description) {
-  const p = (publisher + ' ').toLowerCase();
-  const text = `${title} ${description}`.toLowerCase();
-
-  if (p.includes('urban comics') || p.startsWith('dc') || p.includes('vertigo')) return 'DC';
-  if (p.includes('panini comics') || p.includes('marvel')) return 'Marvel';
-  if (p.includes('image')) return 'Image';
-  if (p.includes('dark horse')) return 'Dark Horse';
-
-  const dc = has(text, DC_WORDS);
-  const marvel = has(text, MARVEL_WORDS);
+/** Style d'un comic : Marvel, DC, Image, Dark Horse, BD ou Autre */
+function guessComicStyle(publisher, title, extra) {
+  const pub = pad(publisher);
+  const t = pad(title);
+  const more = pad(extra);
+  if (hasAny(pub, ['urban comics', 'dc comics', 'dc', 'vertigo'])) return 'DC';
+  if (hasAny(pub, ['panini comics', 'marvel'])) return 'Marvel';
+  if (hasAny(pub, ['image comics', 'image'])) return 'Image';
+  if (hasAny(pub, ['dark horse'])) return 'Dark Horse';
+  const dc = hasAny(t, DC_WORDS);
+  const marvel = hasAny(t, MARVEL_WORDS);
   if (dc && !marvel) return 'DC';
   if (marvel && !dc) return 'Marvel';
+  if (hasAny(more, ['marvel'])) return 'Marvel';
+  if (hasAny(more, ['dc comics', 'dc universe'])) return 'DC';
+  if (hasAny(pub, BD_PUBLISHERS) || hasAny(more, ['bande dessinee', 'bandes dessinees', 'bd'])) return 'BD';
   return 'Autre';
 }
 
+/**
+ * Devine { genre, style, certain }. `certain` vaut false quand aucun indice n'a été trouvé
+ * (on tombe alors sur Roman / Autre par défaut).
+ */
+function guessGenre(publisher, title, categories, description) {
+  const pub = pad(publisher);
+  const t = pad(title);
+  const catText = (categories || []).join(' ');
+  const hit = classifyText(catText);
+
+  if (hit && hit.genre === 'Manga') return { genre: 'Manga', style: hit.style, certain: true };
+  if (hit && hit.genre === 'Comics') {
+    return { genre: 'Comics', style: hit.style || guessComicStyle(publisher, title, catText), certain: true };
+  }
+  if (hasAny(pub, MANGA_PUBLISHERS) || hasAny(t, MANGA_WORDS) || t.includes(' manga ')) {
+    return { genre: 'Manga', style: '', certain: true };
+  }
+  if (hasAny(pub, US_COMIC_PUBLISHERS) || hasAny(t, DC_WORDS) || hasAny(t, MARVEL_WORDS)) {
+    return { genre: 'Comics', style: guessComicStyle(publisher, title, catText), certain: true };
+  }
+  const bd = hasAny(pub, BD_PUBLISHERS);
+  if (hit && !(hit.generic && bd)) return { genre: hit.genre, style: hit.style, certain: true };
+  if (bd) return { genre: 'Comics', style: 'BD', certain: true };
+
+  const d = pad(String(description || '').slice(0, 800));
+  if (hasAny(d, ['thriller', 'polar', 'roman policier'])) return { genre: 'Thriller', style: 'Suspense', certain: true };
+  return { genre: 'Roman', style: 'Autre', certain: false };
+}
+
+/* ------------------------------------------------------------------ */
+/* Titre -> série / tome / sous-titre                                  */
+/* ------------------------------------------------------------------ */
+
 const VOLUME_RE = /(?:^|[\s,\-–:(])(?:tome|vol(?:ume)?\.?|n°|no\.|#|T(?=\d))\s*0*(\d+)\b/i;
+// Format des notices de bibliothèque : "One piece. 1, Romance dawn"
+const LIBRARY_RE = /^(.+?)\.\s+(?:tome\s+|t\.\s*|vol\.?\s*|volume\s+)?0*(\d{1,3})(?:\s*[,:;.\-–]\s*(.+))?$/i;
 const EDITION_RE =
   /[-–:,]?\s*(?:édition|edition|éd\.)\s+(?:originale|spéciale|speciale|limitée|limitee|collector|deluxe|perfect|intégrale|integrale|reliée|relie)(?![a-zA-Zà-ÿ])/gi;
 
@@ -515,8 +697,12 @@ function tidy(s) {
     .trim();
 }
 
-/** Sépare "One Piece - Édition originale - Tome 1" en { series, volume, subtitle } */
-function parseTitle(title, subtitle) {
+/**
+ * Sépare "One Piece - Édition originale - Tome 1" en { series, volume, subtitle }.
+ * `allowTrailing` : accepte aussi "Berserk 41" (nombre à la fin). À éviter pour les romans
+ * ("Apollo 13", "Catch 22" ne sont pas des tomes).
+ */
+function parseTitle(title, subtitle, allowTrailing = true) {
   const full = subtitle ? `${title} - ${subtitle}` : title;
   const m = VOLUME_RE.exec(full);
 
@@ -530,47 +716,88 @@ function parseTitle(title, subtitle) {
     };
   }
 
-  // "One Piece 12" : nombre isolé en fin de titre
-  const trailing = /^(.*\D)\s+(\d{1,3})$/.exec(tidy(full));
-  if (trailing && Number(trailing[2]) <= 200) {
-    return { series: tidy(trailing[1]), volume: Number(trailing[2]), subtitle: '' };
+  const lib = LIBRARY_RE.exec(tidy(full));
+  if (lib) return { series: tidy(lib[1]), volume: Number(lib[2]), subtitle: tidy(lib[3] || '') };
+
+  if (allowTrailing) {
+    const trailing = /^(.*\D)\s+(\d{1,3})$/.exec(tidy(full));
+    if (trailing && Number(trailing[2]) <= 200) {
+      return { series: tidy(trailing[1]), volume: Number(trailing[2]), subtitle: '' };
+    }
   }
 
   return { series: tidy(title), volume: null, subtitle: tidy(subtitle || '') };
 }
 
-/** Version "comparable" d'un texte : sans accents, minuscules, sans ponctuation */
-function norm(s) {
-  return String(s || '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim();
-}
-
 
 /* ===== lookup ===== */
 
-const TIMEOUT_MS = 10000;
+/*
+ * Recherche d'un livre par ISBN, en cascade :
+ *   1. BnF (livres français)  2. Open Library  3. Google Books
+ * On garde le titre de la première source qui en a un, puis on complète les champs manquants
+ * (couverture, résumé, auteurs…) avec les suivantes. Chaque réponse est mise en mémoire par ISBN.
+ */
 
-async function getJson(url, retry = true) {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+const CACHE_KEY = 'comicshelf:isbncache:v1';
+const CACHE_MAX = 300;
+
+function readCache(isbn) {
   try {
-    const res = await fetch(url, { signal: ctrl.signal });
-    if (res.status === 429 && retry) {
-      // trop de requêtes d'un coup : on patiente un peu puis on réessaie une fois
-      await new Promise((r) => setTimeout(r, 1500));
-      return await getJson(url, false);
-    }
-    if (!res.ok) return null;
-    return await res.json();
+    return JSON.parse(localStorage.getItem(CACHE_KEY) || '{}')[isbn] || null;
   } catch {
     return null;
+  }
+}
+
+function writeCache(isbn, draft) {
+  try {
+    const cache = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}');
+    delete cache[isbn];
+    cache[isbn] = { ...draft, description: (draft.description || '').slice(0, 600) };
+    const keys = Object.keys(cache);
+    for (const k of keys.slice(0, Math.max(0, keys.length - CACHE_MAX))) delete cache[k];
+    localStorage.setItem(CACHE_KEY, JSON.stringify(cache));
+  } catch {
+    /* stockage plein ou bloqué : on s'en passe */
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Réseau                                                              */
+/* ------------------------------------------------------------------ */
+
+async function fetchText(url, ms = 10000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  try {
+    const res = await fetch(url, { signal: ctrl.signal });
+    return { ok: res.ok, status: res.status, text: await res.text(), error: '' };
+  } catch (e) {
+    return { ok: false, status: 0, text: '', error: e && e.name === 'AbortError' ? 'trop lent' : 'inaccessible' };
   } finally {
     clearTimeout(timer);
   }
+}
+
+async function fetchJson(url, retry = true) {
+  const r = await fetchText(url);
+  if (r.status === 429 && retry) {
+    await new Promise((res) => setTimeout(res, 1500));
+    return fetchJson(url, false);
+  }
+  if (!r.ok) return { data: null, fail: failText(r) };
+  try {
+    return { data: JSON.parse(r.text), fail: '' };
+  } catch {
+    return { data: null, fail: 'réponse illisible' };
+  }
+}
+
+function failText(r) {
+  if (r.status === 0) return r.error;
+  if (r.status === 429) return 'trop de requêtes (429)';
+  return `erreur ${r.status}`;
 }
 
 function https(url) {
@@ -578,19 +805,187 @@ function https(url) {
   return url.replace(/^http:\/\//, 'https://').replace('&edge=curl', '');
 }
 
-function build(isbn, raw) {
+/* ------------------------------------------------------------------ */
+/* Source 1 : BnF (SRU, Dublin Core)                                   */
+/* ------------------------------------------------------------------ */
+
+function cleanAuthor(s) {
+  let a = s
+    .replace(/\s*\([^)]*\)/g, '') // dates : (1965-....)
+    .replace(/\.?\s+(?:Auteur|Dessinateur|Scénariste|Illustrateur|Coloriste|Adaptateur|Narrateur|Directeur)[^.]*\.?$/i, '')
+    .replace(/[\s.]+$/, '')
+    .trim();
+  const parts = a.split(',').map((x) => x.trim());
+  if (parts.length === 2 && parts[0] && parts[1]) {
+    const first = /(^|[\s.])[A-Za-zÀ-ÿ]$/.test(parts[1]) ? `${parts[1]}.` : parts[1]; // initiale : "K" -> "K."
+    a = `${first} ${parts[0]}`; // "Oda, Eiichiro" -> "Eiichiro Oda"
+  }
+  return a;
+}
+
+function parseBnf(xml) {
+  let doc;
+  try {
+    doc = new DOMParser().parseFromString(xml, 'application/xml');
+  } catch {
+    return null;
+  }
+  if (!doc || doc.getElementsByTagName('parsererror').length) return null;
+
+  const vals = (rec, name) =>
+    [...rec.getElementsByTagNameNS('*', name)].map((e) => (e.textContent || '').trim()).filter(Boolean);
+
+  for (const rec of doc.getElementsByTagNameNS('*', 'recordData')) {
+    const titles = vals(rec, 'title');
+    if (!titles.length) continue;
+
+    const title = titles[0]
+      .replace(/\[(?:texte imprim[ée]|ressource[^\]]*|[^\]]*enregistrement[^\]]*)\]/gi, '')
+      .split(' / ')[0] // la mention de responsabilité vient après " / "
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+    if (!title) continue;
+
+    const people = [...vals(rec, 'creator'), ...vals(rec, 'contributor').filter((c) => !/traducteur|pr[ée]facier|postfacier|[ée]diteur/i.test(c))];
+    const date = (vals(rec, 'date')[0] || '').match(/\d{4}(?:-\d{2}(?:-\d{2})?)?/);
+
+    return {
+      title,
+      altTitles: titles,
+      authors: [...new Set(people.map(cleanAuthor).filter(Boolean))].slice(0, 6),
+      publisher: (vals(rec, 'publisher')[0] || '').replace(/\s*\([^)]*\)/g, '').trim(),
+      publishedDate: date ? date[0] : '',
+      categories: vals(rec, 'subject'),
+    };
+  }
+  return null;
+}
+
+async function fromBnf(isbn) {
+  const codes = [isbn];
+  const ten = isbn13to10(isbn);
+  if (ten) codes.push(ten);
+
+  let fail = '';
+  for (const code of codes) {
+    const target =
+      'https://catalogue.bnf.fr/api/SRU?version=1.2&operation=searchRetrieve' +
+      `&query=${encodeURIComponent(`bib.isbn all "${code}"`)}&recordSchema=dublincore&maximumRecords=5`;
+    let r = await fetchText(target, 12000);
+    if (r.status === 0) {
+      // Le navigateur a pu refuser l'accès direct (règle CORS) : on retente via un relais public.
+      r = await fetchText(`https://api.allorigins.win/raw?url=${encodeURIComponent(target)}`, 15000);
+      if (r.status === 0) fail = 'inaccessible (accès direct refusé, relais indisponible)';
+    }
+    if (!r.ok) {
+      if (r.status !== 0) fail = failText(r);
+      continue;
+    }
+    const raw = parseBnf(r.text);
+    if (raw) return { raw, status: 'ok' };
+    fail = '';
+  }
+  return { raw: null, status: fail || 'introuvable' };
+}
+
+/* ------------------------------------------------------------------ */
+/* Source 2 : Open Library                                             */
+/* ------------------------------------------------------------------ */
+
+async function fromOpenLibrary(isbn) {
+  const { data, fail } = await fetchJson(
+    `https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`,
+  );
+  if (fail) return { raw: null, status: fail };
+  const v = data && data[`ISBN:${isbn}`];
+  if (!v || !v.title) return { raw: null, status: 'introuvable' };
+  return {
+    status: 'ok',
+    raw: {
+      title: v.title,
+      subtitle: v.subtitle,
+      altTitles: [v.subtitle ? `${v.title} - ${v.subtitle}` : v.title],
+      authors: (v.authors || []).map((a) => a.name),
+      publisher: v.publishers && v.publishers[0] && v.publishers[0].name,
+      publishedDate: v.publish_date,
+      categories: (v.subjects || []).map((s) => s.name),
+      cover: https(v.cover && (v.cover.large || v.cover.medium)),
+    },
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Source 3 : Google Books (sans clé : usage léger)                    */
+/* ------------------------------------------------------------------ */
+
+function googleRaw(v) {
+  const links = v.imageLinks || {};
+  return {
+    title: v.title,
+    subtitle: v.subtitle,
+    altTitles: [v.subtitle ? `${v.title} - ${v.subtitle}` : v.title],
+    authors: v.authors,
+    publisher: v.publisher,
+    publishedDate: v.publishedDate,
+    description: v.description,
+    categories: v.categories,
+    cover: https(links.large || links.medium || links.thumbnail || links.smallThumbnail),
+  };
+}
+
+async function fromGoogleBooks(isbn) {
+  const { data, fail } = await fetchJson(
+    `https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}&maxResults=1`,
+  );
+  if (fail) return { raw: null, status: fail };
+  const v = data && data.items && data.items[0] && data.items[0].volumeInfo;
+  if (!v || !v.title) return { raw: null, status: 'introuvable' };
+  return { raw: googleRaw(v), status: 'ok' };
+}
+
+/* ------------------------------------------------------------------ */
+/* Fusion des sources et fiche finale                                  */
+/* ------------------------------------------------------------------ */
+
+function mergeRaw(a, b) {
+  if (!a) return b || null;
+  if (!b) return a;
+  const out = { ...a };
+  for (const k of ['subtitle', 'publisher', 'publishedDate', 'description', 'cover']) {
+    if (!out[k] && b[k]) out[k] = b[k];
+  }
+  if (!(out.authors || []).length && (b.authors || []).length) out.authors = b.authors;
+  out.categories = [...new Set([...(a.categories || []), ...(b.categories || [])])];
+  out.altTitles = [...(a.altTitles || [a.title]), ...(b.altTitles || [b.title])];
+  return out;
+}
+
+function finalize(isbn, raw) {
   const publisher = raw.publisher || '';
-  const parsed = parseTitle(raw.title, raw.subtitle);
-  const type = guessType(publisher, raw.title, raw.categories || []);
   const description = raw.description || '';
+  const { genre, style } = guessGenre(publisher, raw.title, raw.categories || [], description);
+  const comicLike = genre === 'Comics' || genre === 'Manga';
+
+  let parsed = parseTitle(raw.title, raw.subtitle, comicLike);
+  if (parsed.volume === null) {
+    // une autre source écrit parfois le numéro de tome que la première ne donne pas
+    for (const t of raw.altTitles || []) {
+      const p = parseTitle(t, '', comicLike);
+      if (p.volume !== null && norm(p.series) === norm(parsed.series)) {
+        parsed = { ...parsed, volume: p.volume, subtitle: parsed.subtitle || p.subtitle };
+        break;
+      }
+    }
+  }
+
   return {
     isbn,
-    type,
+    genre,
+    style,
     title: raw.subtitle ? `${raw.title} - ${raw.subtitle}` : raw.title,
     series: parsed.series,
     volume: parsed.volume,
     subtitle: parsed.subtitle,
-    universe: type === 'comic' ? guessUniverse(publisher, raw.title, description) : '',
     publisher,
     authors: raw.authors || [],
     publishedDate: raw.publishedDate || '',
@@ -599,76 +994,45 @@ function build(isbn, raw) {
   };
 }
 
-function googleDraft(v, isbn) {
-  const links = v.imageLinks || {};
-  const cover = https(links.large || links.medium || links.thumbnail || links.smallThumbnail);
-  return build(isbn, {
-    title: v.title,
-    subtitle: v.subtitle,
-    authors: v.authors,
-    publisher: v.publisher,
-    publishedDate: v.publishedDate,
-    description: v.description,
-    categories: v.categories,
-    cover,
-  });
-}
-
-async function fromGoogleBooks(isbn) {
-  const data = await getJson(
-    `https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}&maxResults=1`,
-  );
-  const v = data && data.items && data.items[0] && data.items[0].volumeInfo;
-  if (!v || !v.title) return null;
-  return googleDraft(v, isbn);
-}
-
-async function fromOpenLibrary(isbn) {
-  const data = await getJson(
-    `https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`,
-  );
-  const v = data && data[`ISBN:${isbn}`];
-  if (!v || !v.title) return null;
-
-  return build(isbn, {
-    title: v.title,
-    subtitle: v.subtitle,
-    authors: (v.authors || []).map((a) => a.name),
-    publisher: v.publishers && v.publishers[0] && v.publishers[0].name,
-    publishedDate: v.publish_date,
-    categories: (v.subjects || []).map((s) => s.name),
-    cover: https(v.cover && (v.cover.large || v.cover.medium)),
-  });
-}
-
-/** Cherche un livre par ISBN-13 : Google Books d'abord, Open Library en secours. */
-async function lookupIsbn(isbn) {
-  let result = await fromGoogleBooks(isbn);
-  if (!result) {
-    result = await fromOpenLibrary(isbn);
-  } else if (!result.cover) {
-    const ol = await fromOpenLibrary(isbn);
-    if (ol && ol.cover) result = { ...result, cover: ol.cover };
+/**
+ * Cherche un livre par ISBN-13.
+ * Renvoie { draft, log } : draft vaut null si aucune source ne connaît le livre ;
+ * log détaille ce que chaque source a répondu (pour comprendre un échec).
+ * `fresh: true` ignore la mémoire locale.
+ */
+async function lookupIsbn(isbn, { fresh = false } = {}) {
+  if (!fresh) {
+    const cached = readCache(isbn);
+    if (cached) return { draft: cached, log: [{ source: 'Mémoire de l’app', status: 'ok' }] };
   }
 
-  if (result && !result.cover) {
-    // Dernier recours : service de couvertures d'Open Library
-    result = {
-      ...result,
-      cover: `https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg?default=false`,
-    };
+  const log = [];
+  const bnf = await fromBnf(isbn);
+  log.push({ source: 'BnF', status: bnf.status });
+  const [ol, gb] = await Promise.all([fromOpenLibrary(isbn), fromGoogleBooks(isbn)]);
+  log.push({ source: 'Open Library', status: ol.status }, { source: 'Google Books', status: gb.status });
+
+  const merged = mergeRaw(mergeRaw(bnf.raw, ol.raw), gb.raw);
+  if (!merged) return { draft: null, log };
+
+  const hadCover = !!merged.cover;
+  const draft = finalize(isbn, merged);
+  if (!draft.cover) {
+    // Dernier recours : le service de couvertures d'Open Library (l'écran gère l'image absente)
+    draft.cover = `https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg?default=false`;
   }
-  return result;
+  if (hadCover) writeCache(isbn, draft); // on ne mémorise que les réponses complètes
+  return { draft, log };
 }
 
 /**
- * Pour les livres sans ISBN : recherche par titre. On n'accepte un résultat que si la série
- * ET le numéro de tome correspondent exactement, pour ne jamais mettre la couverture d'un autre livre.
+ * Pour les livres sans ISBN : recherche par titre (Google Books). On n'accepte un résultat que si
+ * la série ET le numéro de tome correspondent exactement : jamais la couverture d'un autre livre.
  */
 async function searchByTitle(series, volume) {
   const hasVol = volume !== null && volume !== undefined;
   const q = hasVol ? `${series} ${volume}` : series;
-  const data = await getJson(
+  const { data } = await fetchJson(
     `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent('intitle:' + q)}&maxResults=8&printType=books`,
   );
   const wanted = norm(series);
@@ -677,9 +1041,9 @@ async function searchByTitle(series, volume) {
     if (!v || !v.title) continue;
     const ids = v.industryIdentifiers || [];
     const id13 = (ids.find((i) => i.type === 'ISBN_13') || {}).identifier || '';
-    const d = googleDraft(v, id13);
+    const d = finalize(id13, googleRaw(v));
     if (norm(d.series) !== wanted) continue;
-    if ((hasVol ? volume : null) !== (d.volume === undefined ? null : d.volume)) continue;
+    if ((hasVol ? volume : null) !== d.volume) continue;
     if (!d.cover) continue;
     return d;
   }
@@ -696,6 +1060,10 @@ function byVolume(a, b) {
   return a.title.localeCompare(b.title, 'fr');
 }
 
+/**
+ * Une ligne par série (plusieurs tomes, ou un tome numéroté).
+ * Les livres seuls (sans numéro de tome) sont regroupés dans une seule ligne "Livres seuls".
+ */
 function seriesRows(books, prefix) {
   const map = new Map();
   for (const b of books) {
@@ -703,60 +1071,97 @@ function seriesRows(books, prefix) {
     if (!map.has(key)) map.set(key, []);
     map.get(key).push(b);
   }
-  return [...map.entries()]
-    .sort(([a], [b]) => a.localeCompare(b, 'fr'))
-    .map(([key, list]) => ({
+  const rows = [];
+  const singles = [];
+  for (const [key, list] of [...map.entries()].sort(([a], [b]) => a.localeCompare(b, 'fr'))) {
+    if (list.length === 1 && list[0].volume === null) singles.push(list[0]);
+    else rows.push({ kind: 'series', key: `${prefix}:${key}`, series: list[0].series || list[0].title, books: [...list].sort(byVolume) });
+  }
+  if (singles.length) {
+    rows.push({
       kind: 'series',
-      key: `${prefix}:${key}`,
-      series: list[0].series || list[0].title,
-      books: [...list].sort(byVolume),
-    }));
+      key: `${prefix}:singles`,
+      series: 'Livres seuls',
+      singles: true,
+      books: singles.sort((a, b) => a.title.localeCompare(b.title, 'fr')),
+    });
+  }
+  return rows;
 }
 
 /**
- * Comics : un bloc par univers (DC, Marvel...), puis une ligne par série.
- * Mangas : une ligne par saga (Dragon Ball, One Piece...).
+ * Genre -> style -> série.
+ * `genre` vaut 'all' (tous les genres, avec un titre par genre) ou le nom d'un genre.
  */
-function buildRows(all, type, query) {
+function buildRows(all, genre, query) {
   const q = (query || '').trim().toLowerCase();
-  const books = all.filter(
-    (b) =>
-      b.type === type &&
-      (!q ||
-        b.title.toLowerCase().includes(q) ||
-        b.series.toLowerCase().includes(q) ||
-        b.isbn.includes(q)),
-  );
-
-  if (type === 'manga') return seriesRows(books, 'manga');
+  const match = (b) =>
+    !q ||
+    b.title.toLowerCase().includes(q) ||
+    b.series.toLowerCase().includes(q) ||
+    (b.isbn || '').includes(q) ||
+    (b.authors || []).join(' ').toLowerCase().includes(q);
 
   const rows = [];
-  const universes = [
-    ...COMIC_UNIVERSES,
-    // univers hors liste (au cas où des données importées en contiendraient)
-    ...[...new Set(books.map((b) => b.universe))].filter(
-      (u) => u && !COMIC_UNIVERSES.includes(u),
-    ),
-  ];
+  for (const g of genre === 'all' ? GENRES : [genre]) {
+    const inGenre = all.filter((b) => b.genre === g && match(b));
+    if (!inGenre.length) continue;
+    if (genre === 'all') rows.push({ kind: 'genre', key: `g:${g}`, title: g, count: inGenre.length });
 
-  for (const u of universes) {
-    const inUniverse = books.filter((b) => (b.universe || 'Autre') === u);
-    if (inUniverse.length === 0) continue;
-    rows.push({ kind: 'header', key: `h:${u}`, title: u, count: inUniverse.length });
-    rows.push(...seriesRows(inUniverse, u));
+    // Livre sans style : "Autre" (sauf pour les mangas, où l'absence de style est normale)
+    const eff = (b) => b.style || (g === 'Manga' ? '' : 'Autre');
+    const known = STYLES[g] || [];
+    const extra = [...new Set(inGenre.map(eff))].filter((s) => s && !known.includes(s));
+    const order = [...known, ...extra, ...(g === 'Manga' ? [''] : [])];
+    const anyStyled = inGenre.some((b) => eff(b) !== '');
+
+    for (const s of order) {
+      const items = inGenre.filter((b) => eff(b) === s);
+      if (!items.length) continue;
+      if (s !== '' || anyStyled) {
+        rows.push({ kind: 'style', key: `s:${g}:${s}`, title: s || 'Non classé', style: s, count: items.length });
+      }
+      rows.push(...seriesRows(items, `${g}:${s}`));
+    }
   }
   return rows;
 }
 
 
 /* ===== store ===== */
+
 const KEY = 'comicshelf:books:v1';
+
+/**
+ * Anciennes fiches (type comic/manga + univers) -> nouveau modèle (genre + style).
+ * Ne touche pas aux fiches déjà au nouveau format.
+ */
+function migrate(b) {
+  if (!b || typeof b !== 'object') return null;
+  if (!GENRES.includes(b.genre)) {
+    if (b.type === 'manga') {
+      b.genre = 'Manga';
+      b.style = '';
+    } else if (b.type === 'comic') {
+      b.genre = 'Comics';
+      b.style = b.universe || 'Autre';
+    } else {
+      b.genre = 'Roman';
+      b.style = b.style || 'Autre';
+    }
+  }
+  if (typeof b.style !== 'string') b.style = '';
+  if (b.volume === undefined) b.volume = null;
+  delete b.type;
+  delete b.universe;
+  return b;
+}
 
 function loadBooks() {
   try {
     const raw = localStorage.getItem(KEY);
     const data = raw ? JSON.parse(raw) : [];
-    return Array.isArray(data) ? data : [];
+    return Array.isArray(data) ? data.map(migrate).filter(Boolean) : [];
   } catch {
     return [];
   }
@@ -898,8 +1303,8 @@ const FIELD_RULES = [
   ['subtitle', /sous titre|subtitle|titre du tome|titre tome/],
   ['volume', /^(tome|volume|vol|numero|num|n|no|number|issue|t)( |$)/],
   ['publisher', /editeur|editor|publisher|maison d edition/],
-  ['universe', /univers|universe|marque|label/],
-  ['type', /^(type|genre|categorie|format)( |$)/],
+  ['style', /^style( |$)|univers|universe|sous genre|marque|label/],
+  ['genre', /^(genre|type|categorie|format)( |$)/],
   ['cover', /couverture|cover|image|jaquette|thumbnail/],
   ['authors', /auteur|author|createur|scenar|dessin/],
   ['description', /resume|description|synopsis/],
@@ -938,7 +1343,44 @@ function firstNumber(v) {
   return m ? Number(m[0]) : null;
 }
 
-function rowsToBooks(rows, mapping) {
+/**
+ * Genre + style à partir des cellules "genre" et "style" du fichier.
+ * Comprend aussi les anciennes sauvegardes (type comic/manga, univers Marvel/DC…).
+ */
+function genreStyleFromCells(genreCell, styleCell) {
+  let genre = '';
+  let style = '';
+
+  const sN = norm(styleCell);
+  if (sN) {
+    for (const g of GENRES) {
+      const m = (STYLES[g] || []).find((x) => x !== 'Autre' && norm(x) === sN);
+      if (m) {
+        genre = g;
+        style = m;
+        break;
+      }
+    }
+  }
+
+  const gHit = genreCell ? classifyText(genreCell) : null;
+  if (gHit) {
+    if (!genre) genre = gHit.genre;
+    if (!style && gHit.genre === genre && gHit.style && !gHit.generic) style = gHit.style;
+  }
+
+  if (!style && styleCell) {
+    const sHit = classifyText(styleCell);
+    if (sHit && (!genre || sHit.genre === genre)) {
+      genre = sHit.genre;
+      style = sHit.style || '';
+    }
+  }
+  return { genre, style };
+}
+
+function rowsToBooks(rows, mapping, opts = {}) {
+  const defaultGenre = GENRES.includes(opts.defaultGenre) ? opts.defaultGenre : '';
   const books = [];
   let invalid = 0;
   const get = (row, f) => {
@@ -963,8 +1405,20 @@ function rowsToBooks(rows, mapping) {
     }
 
     const publisher = get(row, 'publisher');
-    const typeWords = norm(get(row, 'type')).split(' ');
     const pending = !raw; // on ne connaît que l'ISBN : le titre sera cherché sur Internet
+
+    // Genre et style : d'abord ce que dit le fichier, puis la détection, puis le choix par défaut
+    let { genre, style } = genreStyleFromCells(get(row, 'genre'), get(row, 'style'));
+    if (!genre) {
+      const g = guessGenre(publisher, raw, [], get(row, 'description'));
+      if (g.certain || !defaultGenre) {
+        genre = g.genre;
+        if (!style) style = g.style;
+      } else {
+        genre = defaultGenre;
+      }
+    }
+    if (!style) style = genre === 'Comics' ? guessComicStyle(publisher, raw, '') : defaultStyle(genre);
 
     let series;
     let volume;
@@ -973,33 +1427,21 @@ function rowsToBooks(rows, mapping) {
       series = 'À identifier';
       volume = null;
     } else {
-      const parsed = parseTitle(raw);
+      const parsed = parseTitle(raw, '', genre === 'Comics' || genre === 'Manga');
       const volCell = firstNumber(get(row, 'volume'));
       series = parsed.series || raw;
       volume = volCell !== null ? volCell : parsed.volume;
       subtitle = subtitle || parsed.subtitle;
     }
 
-    let type;
-    if (typeWords.includes('manga') || typeWords.includes('mangas')) type = 'manga';
-    else if (typeWords.some((w) => ['comic', 'comics', 'bd', 'bande'].includes(w))) type = 'comic';
-    else type = guessType(publisher, raw || '', []);
-
-    let universe = '';
-    if (type === 'comic') {
-      const uCell = get(row, 'universe');
-      universe = COMIC_UNIVERSES.find((u) => norm(u) === norm(uCell)) || '';
-      if (!universe) universe = guessUniverse(uCell || publisher, series, '');
-    }
-
     books.push({
       isbn,
-      type,
+      genre,
+      style,
       title: raw || (isbn ? `ISBN ${isbn}` : series),
       series,
       volume,
       subtitle,
-      universe,
       publisher,
       authors: get(row, 'authors') ? get(row, 'authors').split(/\s*[;&]\s*/).filter(Boolean) : [],
       publishedDate: get(row, 'publishedDate'),
@@ -1229,12 +1671,16 @@ function h(tag, props, ...children) {
   return node;
 }
 
+const plural = (n, one, many) => (n > 1 ? many : one);
+const labelOf = (b) => `${b.series}${b.volume !== null && b.volume !== undefined ? ` #${b.volume}` : ''}`;
+
 /* ------------------------------------------------------------------ */
 /* État                                                                */
 /* ------------------------------------------------------------------ */
 
 let books = loadBooks();
-let tab = 'comic';
+let view = 'home'; // 'home' (accueil) | 'coll' (collection)
+let genreFilter = 'all'; // 'all' ou un genre
 let query = '';
 
 function persist() {
@@ -1264,57 +1710,136 @@ function coverEl(url, label, extraClass) {
   return box;
 }
 
+/** Une couverture cliquable (avec le numéro de tome, et le titre dessous si demandé) */
+function bookTile(b, withCaption) {
+  return h(
+    'button',
+    { class: 'item', type: 'button', onclick: () => openDetail(b.id) },
+    coverEl(b.cover, b.title),
+    b.volume !== null && b.volume !== undefined ? h('span', { class: 'badge' }, `#${b.volume}`) : null,
+    withCaption ? h('span', { class: 'caption' }, b.title) : null,
+  );
+}
+
 /* ------------------------------------------------------------------ */
-/* Liste principale                                                    */
+/* Affichage : accueil + collection                                    */
 /* ------------------------------------------------------------------ */
 
 function render() {
-  const isComic = tab === 'comic';
-  const total = books.filter((b) => b.type === tab).length;
+  $('view-home').hidden = view !== 'home';
+  $('view-coll').hidden = view !== 'coll';
+  document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.view === view));
+  renderHome();
+  renderCollection();
+}
 
-  $('heading').textContent = isComic ? 'Comics' : 'Mangas';
-  $('total').textContent = `${total} volume${total > 1 ? 's' : ''}`;
+function showView(v) {
+  view = v;
+  render();
+  window.scrollTo({ top: 0 });
+}
+
+function renderHome() {
+  $('home-count').textContent = books.length ? `${books.length} livre${plural(books.length, '', 's')}` : '';
+  const box = $('home-recent');
+  box.replaceChildren();
+  if (!books.length) {
+    box.append(
+      h(
+        'p',
+        { class: 'home-empty' },
+        'Ta collection est vide. Scanne ton premier livre, ou importe un fichier existant depuis le menu ⋯.',
+      ),
+    );
+    return;
+  }
+  const recent = [...books].sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0)).slice(0, 10);
+  box.append(
+    h(
+      'div',
+      { class: 'series-title' },
+      h('h3', {}, 'Derniers ajouts'),
+      h('button', { class: 'link', type: 'button', onclick: () => showView('coll') }, 'Ma collection →'),
+    ),
+    h('div', { class: 'scroller' }, recent.map((b) => bookTile(b, true))),
+  );
+}
+
+function renderCollection() {
+  const total = books.length;
+  $('total').textContent = `${total} livre${plural(total, '', 's')}`;
   $('search').hidden = total === 0;
-  $('search').placeholder = isComic ? 'Rechercher un comic, une série…' : 'Rechercher une saga…';
-  document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === tab));
+  $('search').placeholder = 'Rechercher un titre, une série, un auteur…';
+
+  const bar = $('genre-bar');
+  bar.hidden = total === 0;
+  bar.replaceChildren(
+    ...[
+      ['all', 'Tous', total],
+      ...GENRES.map((g) => [g, `${GENRE_ICONS[g]} ${g}`, books.filter((b) => b.genre === g).length]),
+    ].map(([key, label, n]) =>
+      h(
+        'button',
+        {
+          type: 'button',
+          class: `gchip${genreFilter === key ? ' on' : ''}`,
+          onclick: () => {
+            genreFilter = key;
+            renderCollection();
+          },
+        },
+        `${label} `,
+        h('span', { class: 'gn' }, n),
+      ),
+    ),
+  );
 
   const list = $('list');
   list.replaceChildren();
-  const rows = buildRows(books, tab, query);
+  const rows = buildRows(books, genreFilter, query);
 
   if (rows.length === 0) {
     list.append(
       h(
         'div',
         { class: 'empty' },
-        h('div', { class: 'big' }, isComic ? '🦸' : '🐉'),
-        h(
-          'h2',
-          {},
-          total === 0
-            ? isComic
-              ? 'Aucun comic pour l’instant'
-              : 'Aucun manga pour l’instant'
-            : 'Aucun résultat',
-        ),
-        total === 0 ? h('p', {}, 'Appuie sur « Scanner » et vise le code-barres au dos d’un livre.') : null,
+        h('div', { class: 'big' }, total === 0 ? '📚' : '🔎'),
+        h('h2', {}, total === 0 ? 'Ta collection est vide' : query ? 'Aucun résultat' : 'Aucun livre dans ce genre'),
+        total === 0
+          ? h(
+              'button',
+              { class: 'btn-main', type: 'button', onclick: () => showView('home') },
+              'Ajouter mon premier livre',
+            )
+          : null,
       ),
     );
     return;
   }
 
   for (const row of rows) {
-    if (row.kind === 'header') {
+    if (row.kind === 'genre') {
+      list.append(
+        h(
+          'div',
+          { class: 'genre-header' },
+          h('span', {}, GENRE_ICONS[row.title]),
+          h('span', { class: 'name' }, row.title),
+          h('span', { class: 'count' }, row.count),
+        ),
+      );
+    } else if (row.kind === 'style') {
       list.append(
         h(
           'div',
           { class: 'group-header' },
-          h('span', { class: 'dot', style: `background:${universeColor(row.title)}` }),
+          h('span', { class: 'dot', style: `background:${styleColor(row.style)}` }),
           h('span', { class: 'name' }, row.title),
           h('span', { class: 'count' }, row.count),
         ),
       );
     } else {
+      const n = row.books.length;
       list.append(
         h(
           'section',
@@ -1323,42 +1848,39 @@ function render() {
             'div',
             { class: 'series-title' },
             h('h3', {}, row.series),
-            h('span', {}, `${row.books.length} ${row.books.length > 1 ? 'tomes' : 'tome'}`),
+            h('span', {}, row.singles ? `${n} livre${plural(n, '', 's')}` : `${n} tome${plural(n, '', 's')}`),
           ),
-          h(
-            'div',
-            { class: 'scroller' },
-            row.books.map((b) =>
-              h(
-                'button',
-                { class: 'item', type: 'button', onclick: () => openDetail(b.id) },
-                coverEl(b.cover, b.title),
-                h('span', { class: 'badge' }, b.volume !== null ? `#${b.volume}` : 'One-shot'),
-              ),
-            ),
-          ),
+          h('div', { class: 'scroller' }, row.books.map((b) => bookTile(b, row.singles))),
         ),
       );
     }
   }
 }
 
-document.querySelectorAll('.tab').forEach((t) =>
-  t.addEventListener('click', () => {
-    tab = t.dataset.tab;
-    query = '';
-    $('search').value = '';
-    render();
-    window.scrollTo({ top: 0 });
-  }),
-);
+document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => showView(t.dataset.view)));
 
 $('search').addEventListener('input', (e) => {
   query = e.target.value;
-  render();
+  renderCollection();
 });
 
 $('fab').addEventListener('click', () => openScan());
+
+/* ---------- Accueil : scanner ou saisir un code ---------- */
+
+$('home-scan').addEventListener('click', () => openScan());
+$('home-isbn').addEventListener('input', () => ($('home-hint').textContent = ''));
+$('home-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const isbn = toIsbn13($('home-isbn').value);
+  if (!isbn) {
+    $('home-hint').textContent = 'Code invalide : un ISBN a 10 ou 13 chiffres (il commence par 978 ou 979).';
+    return;
+  }
+  $('home-hint').textContent = '';
+  $('home-isbn').value = '';
+  openForm({ isbn });
+});
 
 /* ------------------------------------------------------------------ */
 /* Scanner                                                             */
@@ -1521,12 +2043,12 @@ $('manual-form').addEventListener('submit', (e) => {
 
 const EMPTY = {
   isbn: '',
-  type: 'comic',
+  genre: 'Comics',
+  style: 'Autre',
   title: '',
   series: '',
   volume: null,
   subtitle: '',
-  universe: 'Autre',
   publisher: '',
   authors: [],
   publishedDate: '',
@@ -1539,12 +2061,17 @@ let formState = null;
 async function openForm({ isbn, id } = {}) {
   const editing = id ? books.find((b) => b.id === id) : null;
   const duplicate = !editing && isbn ? books.find((b) => b.isbn === isbn) : null;
+  const startGenre = view === 'coll' && genreFilter !== 'all' ? genreFilter : 'Comics';
 
   const state = {
     editingId: editing ? editing.id : null,
-    draft: editing ? { ...editing } : { ...EMPTY, isbn: isbn || '' },
+    isbn: isbn || '',
+    draft: editing
+      ? { ...editing }
+      : { ...EMPTY, isbn: isbn || '', genre: startGenre, style: defaultStyle(startGenre) },
     volumeText: editing && editing.volume !== null ? String(editing.volume) : '',
     found: true,
+    log: [],
     manual: !editing && !isbn,
     duplicateId: duplicate ? duplicate.id : null,
     loading: !editing && !!isbn,
@@ -1555,19 +2082,25 @@ async function openForm({ isbn, id } = {}) {
   $('form').hidden = false;
   renderForm();
 
-  if (state.loading) {
-    const result = await lookupIsbn(isbn);
-    if (formState !== state) return; // formulaire fermé entre-temps
-    if (result) {
-      state.draft = result;
-      state.volumeText = result.volume !== null ? String(result.volume) : '';
-    } else {
-      state.found = false;
-      state.draft = { ...EMPTY, isbn };
-    }
-    state.loading = false;
-    renderForm();
+  if (state.loading) await runLookup(state, false);
+}
+
+async function runLookup(state, fresh) {
+  state.loading = true;
+  renderForm();
+  const { draft, log } = await lookupIsbn(state.isbn, { fresh });
+  if (formState !== state) return; // formulaire fermé entre-temps
+  state.log = log;
+  if (draft) {
+    state.found = true;
+    state.draft = draft;
+    state.volumeText = draft.volume !== null ? String(draft.volume) : '';
+  } else {
+    state.found = false;
+    state.draft = { ...EMPTY, isbn: state.isbn, genre: state.draft.genre, style: state.draft.style };
   }
+  state.loading = false;
+  renderForm();
 }
 
 function closeForm() {
@@ -1589,7 +2122,15 @@ function renderForm() {
   if (!s) return;
 
   if (s.loading) {
-    body.append(h('div', { class: 'center' }, h('div', { class: 'spinner' }), h('div', {}, 'Recherche du livre…')));
+    body.append(
+      h(
+        'div',
+        { class: 'center' },
+        h('div', { class: 'spinner' }),
+        h('div', {}, 'Recherche du livre…'),
+        h('small', {}, 'BnF, Open Library, Google Books'),
+      ),
+    );
     return;
   }
 
@@ -1602,7 +2143,19 @@ function renderForm() {
         { class: `banner${s.found ? '' : ' warn'}` },
         s.found
           ? 'Livre trouvé. Vérifie les infos détectées et corrige-les si besoin.'
-          : 'Aucun résultat pour cet ISBN. Remplis les infos à la main.',
+          : 'Aucun résultat pour cet ISBN. Remplis les infos à la main, ou réessaie la recherche.',
+        s.log.length
+          ? h(
+              'div',
+              { class: 'sources' },
+              s.log.map((l) =>
+                h('div', {}, `${l.status === 'ok' ? '✅' : l.status === 'introuvable' ? '➖' : '❌'} ${l.source}${l.status === 'ok' ? '' : ' : ' + l.status}`),
+              ),
+            )
+          : null,
+        !s.found && s.isbn
+          ? h('button', { type: 'button', onclick: () => runLookup(s, true) }, '🔄 Réessayer la recherche')
+          : null,
       ),
     );
   }
@@ -1632,64 +2185,68 @@ function renderForm() {
 
   body.append(h('div', { class: 'form-cover' }, coverEl(d.cover, d.title || 'Couverture indisponible')));
 
-  // Type
-  body.append(h('label', { class: 'lbl' }, 'Type'));
+  // Genre
+  body.append(h('label', { class: 'lbl' }, 'Genre'));
   body.append(
     h(
       'div',
-      { class: 'segment' },
-      ['comic', 'manga'].map((t) =>
+      { class: 'segment seg4' },
+      GENRES.map((g) =>
         h(
           'button',
           {
             type: 'button',
-            class: d.type === t ? 'on' : '',
+            class: d.genre === g ? 'on' : '',
             onclick: () => {
-              d.type = t;
-              d.universe = t === 'comic' ? d.universe || guessUniverse(d.publisher, d.title, d.description) : '';
+              if (d.genre !== g) {
+                d.genre = g;
+                d.style = g === 'Comics' ? guessComicStyle(d.publisher, d.title, '') : defaultStyle(g);
+              }
               renderForm();
             },
           },
-          t === 'comic' ? '🦸 Comic' : '🐉 Manga',
+          `${GENRE_ICONS[g]} ${g}`,
         ),
       ),
     ),
   );
 
-  // Univers (comics uniquement)
-  if (d.type === 'comic') {
-    body.append(h('label', { class: 'lbl' }, 'Univers'));
-    body.append(
-      h(
-        'div',
-        { class: 'chips' },
-        COMIC_UNIVERSES.map((u) => {
-          const on = d.universe === u;
-          return h(
-            'button',
-            {
-              type: 'button',
-              class: `chip${on ? ' on' : ''}`,
-              style: on ? `background:${universeColor(u)};border-color:${universeColor(u)}` : '',
-              onclick: () => {
-                d.universe = u;
-                renderForm();
-              },
+  // Style (toucher le style choisi l'enlève)
+  body.append(h('label', { class: 'lbl' }, 'Style'));
+  body.append(
+    h(
+      'div',
+      { class: 'chips' },
+      STYLES[d.genre].map((st) => {
+        const on = d.style === st;
+        return h(
+          'button',
+          {
+            type: 'button',
+            class: `chip${on ? ' on' : ''}`,
+            style: on ? `background:${styleColor(st)};border-color:${styleColor(st)}` : '',
+            onclick: () => {
+              d.style = on ? '' : st;
+              renderForm();
             },
-            u,
-          );
-        }),
-      ),
-    );
-  }
+          },
+          st,
+        );
+      }),
+    ),
+  );
 
-  body.append(h('label', { class: 'lbl' }, d.type === 'manga' ? 'Saga (ex. One Piece)' : 'Série (ex. Batman)'));
-  body.append(textField(d.series, 'Nom de la série', (v) => (d.series = v)));
+  body.append(
+    h(
+      'label',
+      { class: 'lbl' },
+      d.genre === 'Manga' ? 'Saga (ex. One Piece)' : d.genre === 'Comics' ? 'Série (ex. Batman)' : 'Titre du livre ou de la saga',
+    ),
+  );
+  body.append(textField(d.series, 'Titre ou nom de la série', (v) => (d.series = v)));
 
   body.append(h('label', { class: 'lbl' }, 'Numéro du tome'));
-  body.append(
-    textField(s.volumeText, 'Vide si one-shot', (v) => (s.volumeText = v), { inputmode: 'numeric' }),
-  );
+  body.append(textField(s.volumeText, 'Vide si livre seul', (v) => (s.volumeText = v), { inputmode: 'numeric' }));
 
   body.append(h('label', { class: 'lbl' }, 'Titre du tome (facultatif)'));
   body.append(textField(d.subtitle, 'Ex. Le Cercle des Chouettes', (v) => (d.subtitle = v)));
@@ -1715,7 +2272,7 @@ function saveForm(thenScan) {
 
   const series = d.series.trim() || d.title.trim();
   if (!series) {
-    alert('Indique au moins le nom de la série ou du livre.');
+    alert('Indique au moins le titre ou le nom de la série.');
     return;
   }
   const digits = s.volumeText.replace(/\D/g, '');
@@ -1725,8 +2282,8 @@ function saveForm(thenScan) {
     title: d.title.trim() || series,
     subtitle: d.subtitle.trim(),
     volume: digits ? Number(digits) : null,
+    style: d.style || '',
     pending: false,
-    universe: d.type === 'comic' ? d.universe || 'Autre' : '',
   };
 
   const editingId = s.editingId;
@@ -1737,9 +2294,6 @@ function saveForm(thenScan) {
   }
   persist();
 
-  tab = data.type;
-  query = '';
-  $('search').value = '';
   closeForm();
   render();
 
@@ -1791,7 +2345,6 @@ function renderDetail() {
 
   $('detail-title').textContent = book.series;
 
-  const isComic = book.type === 'comic';
   const info = [
     ['Éditeur', book.publisher],
     ['Auteurs', (book.authors || []).join(', ')],
@@ -1807,9 +2360,8 @@ function renderDetail() {
     h(
       'div',
       { class: 'tags' },
-      isComic
-        ? h('span', { class: 'tag', style: `background:${universeColor(book.universe || 'Autre')}` }, book.universe || 'Comic')
-        : h('span', { class: 'tag', style: 'background:var(--accent);color:var(--accent-text)' }, 'Manga'),
+      h('span', { class: 'tag' }, `${GENRE_ICONS[book.genre] || ''} ${book.genre}`),
+      book.style ? h('span', { class: 'tag', style: `background:${styleColor(book.style)}` }, book.style) : null,
       book.volume !== null ? h('span', { class: 'tag' }, `Tome ${book.volume}`) : null,
     ),
     h('h2', { class: 'detail-title' }, book.series),
@@ -1874,6 +2426,7 @@ $('zoom').addEventListener('click', () => {
 /* ------------------------------------------------------------------ */
 
 $('menu-btn').addEventListener('click', () => ($('menu').hidden = false));
+$('menu-btn-home').addEventListener('click', () => ($('menu').hidden = false));
 $('menu-close').addEventListener('click', () => ($('menu').hidden = true));
 $('menu').addEventListener('click', (e) => {
   if (e.target === $('menu')) $('menu').hidden = true;
@@ -1900,13 +2453,10 @@ $('export-btn').addEventListener('click', () => {
 /* Import d'un fichier existant, doublons, couvertures                 */
 /* ------------------------------------------------------------------ */
 
-const plural = (n, one, many) => (n > 1 ? many : one);
-const labelOf = (b) => `${b.series}${b.volume !== null && b.volume !== undefined ? ` #${b.volume}` : ''}`;
-
-let imp = null; // { name, columns, rows, mapping, enrich }
+let imp = null; // { name, columns, rows, mapping, enrich, defaultGenre }
 
 function openImport(name, parsed) {
-  imp = { name, columns: parsed.columns, rows: parsed.rows, mapping: guessMapping(parsed.columns), enrich: true };
+  imp = { name, columns: parsed.columns, rows: parsed.rows, mapping: guessMapping(parsed.columns), enrich: true, defaultGenre: 'Comics' };
   $('imp').hidden = false;
   renderImport();
 }
@@ -1921,7 +2471,7 @@ function renderImport() {
   body.replaceChildren();
   if (!imp) return;
 
-  const { books: incoming, invalid } = rowsToBooks(imp.rows, imp.mapping);
+  const { books: incoming, invalid } = rowsToBooks(imp.rows, imp.mapping, { defaultGenre: imp.defaultGenre });
   const plan = planImport(books, incoming);
   const pending = plan.fresh.filter((b) => b.pending).length;
   const n = imp.rows.length;
@@ -1940,8 +2490,8 @@ function renderImport() {
     ['volume', 'Numéro de tome'],
     ['isbn', 'ISBN'],
     ['publisher', 'Éditeur'],
-    ['universe', 'Univers (DC, Marvel…)'],
-    ['type', 'Type (comic / manga)'],
+    ['genre', 'Genre (Comics, Manga, Roman, Thriller)'],
+    ['style', 'Style (Marvel, DC, Science-fiction…)'],
   ];
   for (const [field, label] of FIELDS) {
     const sel = h(
@@ -1958,11 +2508,37 @@ function renderImport() {
     body.append(h('label', { class: 'lbl' }, label), sel);
   }
 
+  const gsel = h(
+    'select',
+    { class: 'field-select' },
+    h('option', { value: '' }, 'Automatique (Roman si aucun indice)'),
+    GENRES.map((g) => h('option', { value: g }, `${GENRE_ICONS[g]} ${g}`)),
+  );
+  gsel.value = imp.defaultGenre;
+  gsel.addEventListener('change', () => {
+    imp.defaultGenre = gsel.value;
+    renderImport();
+  });
+  body.append(h('label', { class: 'lbl' }, 'Genre des livres sans indication dans le fichier'), gsel);
+
   body.append(
     h(
       'div',
       { class: 'stats' },
       h('div', { class: 'ok' }, h('span', {}, '✅ Nouveaux livres à ajouter'), h('b', {}, plan.fresh.length)),
+      h(
+        'div',
+        {},
+        h('span', {}, 'Répartition par genre'),
+        h(
+          'b',
+          {},
+          GENRES.map((g) => [g, plan.fresh.filter((b) => b.genre === g).length])
+            .filter(([, n]) => n)
+            .map(([g, n]) => `${GENRE_ICONS[g]} ${n}`)
+            .join('   ') || '—',
+        ),
+      ),
       h('div', { class: 'dup' }, h('span', {}, '♻️ Déjà dans ta collection (ignorés)'), h('b', {}, plan.dupExisting.length)),
       h('div', { class: 'dup' }, h('span', {}, '♻️ En double dans le fichier (ignorés)'), h('b', {}, plan.dupInFile.length)),
       invalid ? h('div', {}, h('span', {}, '⚠️ Lignes sans titre ni ISBN (ignorées)'), h('b', {}, invalid)) : null,
@@ -2017,12 +2593,13 @@ function confirmImport(plan) {
   persist();
 
   const enrich = imp.enrich;
-  const comics = added.filter((b) => b.type === 'comic').length;
-  if (added.length) tab = comics >= added.length - comics ? 'comic' : 'manga';
+  genreFilter = 'all';
   query = '';
   $('search').value = '';
   closeImport();
+  view = 'coll';
   render();
+  window.scrollTo({ top: 0 });
   toast(`${added.length} livre${plural(added.length, '', 's')} importé${plural(added.length, '', 's')} ✓`);
   if (enrich) runEnrich();
 }
@@ -2098,7 +2675,7 @@ async function runEnrich() {
     }
     let res = null;
     try {
-      res = b.isbn ? await lookupIsbn(b.isbn) : await searchByTitle(b.series, b.volume);
+      res = b.isbn ? (await lookupIsbn(b.isbn)).draft : await searchByTitle(b.series, b.volume);
     } catch {
       res = null;
     }
