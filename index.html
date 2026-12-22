@@ -323,6 +323,7 @@ details.help code { background: var(--bg); padding: 2px 6px; border-radius: 6px;
     </div>
     <div class="scan-bottom">
       <p id="scan-hint" class="scan-hint"></p>
+      <button id="ocr-btn" type="button" class="btn-outline" style="width:100%;margin-bottom:8px">🔢 Lire les chiffres (si le code-barres ne passe pas)</button>
       <form id="manual-form" class="manual">
         <input id="manual-isbn" inputmode="numeric" placeholder="Ou saisis l’ISBN à la main" autocomplete="off" />
         <button type="submit" class="btn-accent">OK</button>
@@ -1960,7 +1961,7 @@ async function openScan() {
   let stream;
   try {
     stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { ideal: 'environment' } },
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
       audio: false,
     });
   } catch {
@@ -2000,6 +2001,10 @@ async function openScan() {
     };
   }
 
+  if (caps.focusMode && caps.focusMode.includes && caps.focusMode.includes('continuous')) {
+    track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
+  }
+
   let detector = null;
   if ('BarcodeDetector' in window) {
     try {
@@ -2023,6 +2028,8 @@ async function openScan() {
           // plusieurs codes possibles dans l'image : on garde le premier qui est un ISBN valide
           const valid = found.find((f) => toIsbn13(f.rawValue));
           code = valid ? valid.rawValue : found.length ? found[0].rawValue : null;
+          // rien vu par le détecteur du téléphone : on essaie aussi la lecture logicielle
+          if (!code) code = await zxingDecode(video, canvas);
         } else {
           code = await zxingDecode(video, canvas);
         }
@@ -2065,6 +2072,46 @@ function closeScan() {
 
 $('scan-close').addEventListener('click', closeScan);
 
+/* Lecture des chiffres imprimés (OCR) : utile quand le code-barres est abîmé ou flou */
+let ocrWorker = null;
+$('ocr-btn').addEventListener('click', async () => {
+  const video = $('video');
+  if (!scan || video.readyState < 2) {
+    setHint('La caméra n’est pas prête.');
+    return;
+  }
+  const btn = $('ocr-btn');
+  btn.disabled = true;
+  try {
+    setHint('Lecture des chiffres… (le premier essai télécharge un petit module, patiente)');
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext('2d');
+    ctx.filter = 'grayscale(1) contrast(1.6)';
+    ctx.drawImage(video, 0, 0);
+    if (!ocrWorker) {
+      const T = await import('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.esm.min.js');
+      ocrWorker = await (T.createWorker || T.default.createWorker)('eng');
+    }
+    const { data } = await ocrWorker.recognize(canvas);
+    const text = data.text || '';
+    // « ISBN : 979-10-391-3847-5 » ou la suite de chiffres sous le code-barres
+    const m = text.match(/97[89](?:[-– ]?\d){10}/);
+    const isbn = m ? toIsbn13(m[0]) : null;
+    if (isbn) {
+      closeScan();
+      openForm({ isbn });
+    } else {
+      setHint('Je n’ai pas réussi à lire un ISBN valide. Rapproche-toi du texte « ISBN … » et réessaie, ou tape-le.');
+    }
+  } catch {
+    setHint('Lecture des chiffres indisponible (connexion ?). Tape l’ISBN dans la case.');
+  } finally {
+    btn.disabled = false;
+  }
+});
+
 let manualForced = '';
 $('manual-form').addEventListener('submit', (e) => {
   e.preventDefault();
@@ -2076,7 +2123,7 @@ $('manual-form').addEventListener('submit', (e) => {
       isbn = loose;
     } else {
       manualForced = loose || '';
-      setHint(diagnoseIsbn(raw) + (loose ? ' Appuie encore sur OK pour essayer quand même.' : ''));
+      setHint(raw.trim() ? diagnoseIsbn(raw) + (loose ? ' Appuie encore sur OK pour essayer quand même.' : '') : 'Tape les chiffres de l’ISBN dans la case, puis OK. (Le scan est automatique : garde le code-barres dans le cadre.)');
       return;
     }
   }
