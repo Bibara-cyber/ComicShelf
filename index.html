@@ -43,9 +43,10 @@ input, textarea { font: inherit; color: var(--text); }
 #app { max-width: 720px; margin: 0 auto; min-height: 100dvh; padding-bottom: calc(150px + var(--safe-bottom)); }
 
 .top { padding: calc(var(--safe-top) + 14px) 16px 4px; position: sticky; top: 0; background: var(--bg); z-index: 5; }
-.top-line { display: flex; align-items: baseline; gap: 12px; }
+.top-line { display: flex; align-items: center; gap: 12px; }
 .top h1 { margin: 0; font-size: 30px; font-weight: 800; flex: 1; }
-.icon-btn { font-size: 26px; line-height: 1; padding: 4px 10px; border-radius: 10px; color: var(--muted); }
+.icon-btn { font-size: 24px; line-height: 1; min-width: 44px; min-height: 44px; padding: 8px 10px; border-radius: 12px; color: var(--text); background: var(--card); border: 1px solid var(--border); flex: 0 0 auto; }
+.icon-btn:active { background: var(--border); }
 .search {
   width: 100%; margin: 10px 0 4px; padding: 11px 14px;
   background: var(--card); border: 0; border-radius: 12px; outline: none;
@@ -266,6 +267,26 @@ details.help code { background: var(--bg); padding: 2px 6px; border-radius: 6px;
 .syn p.clamp{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 .caption .cap-sub{display:block;opacity:.7;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .uncertain{color:var(--accent);font-weight:600;font-size:12px}
+.library-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.library-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px 8px;text-align:center}
+.library-card .ico{display:block;font-size:28px}.library-card b{display:block;margin-top:6px}.library-card small{color:var(--muted)}
+.sort-row{display:flex;align-items:center;gap:10px;padding:2px 0 8px;color:var(--muted);font-size:14px;font-weight:700}
+.sort-row select{flex:1;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;color:var(--text);font:inherit}
+.subgroup-header{padding:12px 16px 2px;color:var(--accent);font-weight:800}
+.drive-state{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;line-height:1.45}
+.drive-state b{color:#4ade80}
+.drive-state.off b{color:var(--accent)}
+/* Menu latéral gauche : connexion Google uniquement */
+.menu.drawer { align-items: stretch; justify-content: flex-start; }
+.menu.drawer .menu-card { width: min(88vw, 380px); max-width: 380px; height: 100dvh; max-height: none; margin: 0; border-radius: 0 18px 18px 0; padding: calc(var(--safe-top) + 14px) 16px calc(20px + var(--safe-bottom)); overflow-y: auto; }
+.drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.drawer-head h2 { margin: 0; font-size: 22px; }
+.drawer-close { min-width: 44px; min-height: 44px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); font-size: 18px; }
+.menu.drawer .btn-main { margin-top: 14px; }
+/* Réglages discrets en bas de la Collection */
+.settings { margin: 36px 16px 8px; padding-top: 18px; border-top: 1px solid var(--border); }
+.settings h2 { margin: 0 0 4px; font-size: 17px; }
+.settings .menu-item { background: var(--card); border: 1px solid var(--border); margin-top: 8px; font-size: 15px; padding: 14px 16px; }
 
   </style>
 </head>
@@ -275,9 +296,9 @@ details.help code { background: var(--bg); padding: 2px 6px; border-radius: 6px;
     <section id="view-home" class="view">
       <header class="top">
         <div class="top-line">
+          <button id="menu-btn-home" class="icon-btn" type="button" aria-label="Ouvrir le menu Google" aria-haspopup="true">☰</button>
           <h1>ComicShelf</h1>
           <span id="home-count" class="muted"></span>
-          <button id="menu-btn-home" class="icon-btn" aria-label="Menu">⋯</button>
         </div>
         <p class="muted home-sub">Ajoute un livre à ta collection</p>
       </header>
@@ -297,23 +318,41 @@ details.help code { background: var(--bg); padding: 2px 6px; border-radius: 6px;
           <p id="home-hint" class="meta"></p>
         </form>
 
+        <div id="home-libraries"></div>
         <div id="home-recent"></div>
       </div>
     </section>
 
-    <!-- COLLECTION : genre, puis style, puis série -->
+    <!-- COLLECTION : bibliothèques Comics / Mangas / Romans, tri choisi par Remi -->
     <section id="view-coll" class="view" hidden>
       <header class="top">
         <div class="top-line">
+          <button id="menu-btn" class="icon-btn" type="button" aria-label="Ouvrir le menu Google" aria-haspopup="true">☰</button>
           <h1>Ma collection</h1>
           <span id="total" class="muted"></span>
-          <button id="menu-btn" class="icon-btn" aria-label="Menu">⋯</button>
         </div>
         <input id="search" class="search" type="search" placeholder="Rechercher…" autocomplete="off" />
         <div id="genre-bar" class="genre-bar"></div>
+        <label class="sort-row">Trier par
+          <select id="sort-select" aria-label="Choisir le tri de la bibliothèque"></select>
+        </label>
       </header>
 
       <main id="list"></main>
+
+      <!-- Réglages : anciennes fonctions du menu ⋯, regroupées ici -->
+      <section class="settings" aria-label="Réglages">
+        <h2>⚙️ Réglages</h2>
+        <p class="muted small">Importer, sauvegarder en fichier, compléter ta collection…</p>
+        <button id="install-btn" class="menu-item" type="button" hidden>📲 Installer l’app sur l’écran d’accueil</button>
+        <button id="manual-add-btn" class="menu-item" type="button">✏️ Ajouter un livre à la main</button>
+        <button id="import-btn" class="menu-item" type="button">📂 Importer un fichier existant</button>
+        <button id="export-btn" class="menu-item" type="button">💾 Sauvegarder en fichier</button>
+        <button id="cv-btn" class="menu-item" type="button">🔑 Clé Comic Vine (facultatif, pour les comics)</button>
+        <button id="dedupe-btn" class="menu-item" type="button">🧹 Supprimer les doublons</button>
+        <button id="enrich-btn" class="menu-item" type="button">🖼️ Compléter couvertures et infos</button>
+        <input id="import-file" type="file" accept=".json,.csv,.tsv,.txt,application/json,text/csv,text/plain" hidden />
+      </section>
 
       <button id="fab" class="fab">📷&nbsp; Scanner</button>
     </section>
@@ -372,43 +411,6 @@ details.help code { background: var(--bg); padding: 2px 6px; border-radius: 6px;
     <div id="imp-body" class="sheet-body"></div>
   </section>
 
-  <!-- Google Drive -->
-  <section id="drive" class="overlay sheet" hidden>
-    <div class="sheet-bar">
-      <button id="drive-close" class="link">← Retour</button>
-      <strong>Google Drive</strong>
-      <span></span>
-    </div>
-    <div class="sheet-body">
-      <p class="muted small">
-        Enregistre ta collection dans ton Google Drive (fichier <b>comicshelf-collection.json</b>) et
-        retrouve-la sur n’importe quel appareil. Seul ce fichier est accessible par l’app, pas le reste de ton Drive.
-      </p>
-
-      <label class="lbl" for="drive-client">Identifiant client Google (Client ID)</label>
-      <input id="drive-client" class="field" type="text" placeholder="123456789-abc….apps.googleusercontent.com" autocomplete="off" autocapitalize="off" spellcheck="false" />
-      <button id="drive-save-id" class="btn-outline" type="button">Enregistrer l’identifiant</button>
-
-      <button id="drive-up" class="btn-main" type="button">⬆️ Sauvegarder sur Google Drive</button>
-      <button id="drive-down" class="btn-outline" type="button">⬇️ Récupérer depuis Google Drive</button>
-      <p id="drive-status" class="meta"></p>
-
-      <details class="help">
-        <summary>Comment obtenir cet identifiant (une seule fois) ?</summary>
-        <ol>
-          <li>Va sur <b>console.cloud.google.com</b> et connecte-toi avec ton compte Google.</li>
-          <li>En haut, clique sur le sélecteur de projet, puis <b>Nouveau projet</b>. Nomme-le <b>ComicShelf</b> et crée-le.</li>
-          <li>Menu <b>API et services</b>, puis <b>Bibliothèque</b>. Cherche <b>Google Drive API</b> et clique sur <b>Activer</b>.</li>
-          <li>Menu <b>API et services</b>, puis <b>Écran de consentement OAuth</b> (ou « Google Auth Platform »). Choisis le type <b>Externe</b>, nom d’appli <b>ComicShelf</b>, ton e-mail aux deux endroits demandés.</li>
-          <li>Dans <b>Public</b> (ou « Utilisateurs test »), ajoute <b>ton adresse Gmail</b> comme utilisateur test.</li>
-          <li>Menu <b>Identifiants</b> (ou « Clients »), puis <b>Créer</b> un <b>ID client OAuth</b>, type <b>Application Web</b>.</li>
-          <li>Dans <b>Origines JavaScript autorisées</b>, ajoute l’adresse de ton site <b>sans rien après .io</b> : <code id="origin-hint"></code></li>
-          <li>Valide, copie l’<b>ID client</b> affiché et colle-le ci-dessus.</li>
-        </ol>
-        <p class="muted small">Au premier essai, Google affichera « application non validée » : c’est normal pour un usage personnel. Choisis « Paramètres avancés », puis « Accéder à ComicShelf ».</p>
-      </details>
-    </div>
-  </section>
 
   <!-- Progression -->
   <section id="prog" class="overlay menu" hidden>
@@ -422,19 +424,39 @@ details.help code { background: var(--bg); padding: 2px 6px; border-radius: 6px;
   <!-- Couverture en grand -->
   <section id="zoom" class="overlay zoom" hidden></section>
 
-  <!-- Menu -->
-  <section id="menu" class="overlay menu" hidden>
+  <!-- Menu latéral gauche : connexion Google uniquement -->
+  <section id="menu" class="overlay menu drawer" hidden aria-label="Menu Google">
     <div class="menu-card">
-      <button id="install-btn" class="menu-item" hidden>📲 Installer l’app sur l’écran d’accueil</button>
-      <button id="manual-add-btn" class="menu-item">✏️ Ajouter un livre à la main</button>
-      <button id="import-btn" class="menu-item">📂 Importer un fichier existant</button>
-      <button id="export-btn" class="menu-item">💾 Sauvegarder en fichier</button>
-      <button id="drive-btn" class="menu-item">☁️ Google Drive</button>
-      <button id="cv-btn" class="menu-item">🔑 Clé Comic Vine (facultatif, pour les comics)</button>
-      <button id="dedupe-btn" class="menu-item">🧹 Supprimer les doublons</button>
-      <button id="enrich-btn" class="menu-item">🖼️ Compléter couvertures et infos</button>
-      <button id="menu-close" class="menu-item muted">Fermer</button>
-      <input id="import-file" type="file" accept=".json,.csv,.tsv,.txt,application/json,text/csv,text/plain" hidden />
+      <div class="drawer-head">
+        <h2>☁️ Google</h2>
+        <button id="menu-close" class="drawer-close" type="button" aria-label="Fermer le menu">✕</button>
+      </div>
+      <div id="drive-state" class="drive-state">☁️ <b>Google non connecté</b><br><span class="muted">Connecte-toi une fois : ensuite, chaque ajout, modification ou suppression sera sauvegardé automatiquement dans ton Drive.</span></div>
+      <button id="drive-connect" class="btn-main" type="button">Se connecter à Google</button>
+      <button id="drive-up" class="btn-outline" type="button">⬆️ Sauvegarder maintenant</button>
+      <button id="drive-down" class="btn-outline" type="button">⬇️ Récupérer / fusionner depuis Google Drive</button>
+      <button id="drive-disconnect" class="btn-danger" type="button" hidden>Se déconnecter de Google sur cet appareil</button>
+      <p id="drive-status" class="meta"></p>
+      <p class="muted small">Fichier utilisé : <b>comicshelf-collection.json</b>. L’app ne peut voir que ce fichier qu’elle a créé, pas le reste de ton Drive. En cas de versions différentes, les collections sont fusionnées par ISBN et la fiche modifiée le plus récemment gagne ; aucune suppression silencieuse d’une collection locale plus récente.</p>
+
+      <details class="help" id="drive-setup">
+        <summary>Première connexion : créer l’identifiant Google (une seule fois)</summary>
+        <p class="small">Google impose cet identifiant personnel pour autoriser ton site GitHub Pages. Il reste enregistré uniquement sur cet appareil.</p>
+        <label class="lbl" for="drive-client">Identifiant client Google (Client ID)</label>
+        <input id="drive-client" class="field" type="text" placeholder="123456789-abc….apps.googleusercontent.com" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        <button id="drive-save-id" class="btn-outline" type="button">Enregistrer l’identifiant</button>
+        <ol>
+          <li>Va sur <b>console.cloud.google.com</b> et connecte-toi avec ton compte Google.</li>
+          <li>En haut, clique sur le sélecteur de projet, puis <b>Nouveau projet</b>. Nomme-le <b>ComicShelf</b> et crée-le.</li>
+          <li>Menu <b>API et services → Bibliothèque</b>. Cherche <b>Google Drive API</b> et clique sur <b>Activer</b>.</li>
+          <li>Menu <b>API et services → Écran de consentement OAuth</b> (ou « Google Auth Platform »). Type <b>Externe</b>, nom d’appli <b>ComicShelf</b>, ton e-mail aux deux endroits demandés.</li>
+          <li>Dans <b>Public / Utilisateurs test</b>, ajoute <b>ton adresse Gmail</b>.</li>
+          <li>Menu <b>Identifiants / Clients → Créer un ID client OAuth</b>, type <b>Application Web</b>.</li>
+          <li>Dans <b>Origines JavaScript autorisées</b>, ajoute exactement : <code>https://bibara-cyber.github.io</code> <span class="muted">(origine actuelle détectée : <code id="origin-hint"></code>)</span>.</li>
+          <li>Valide, copie l’<b>ID client</b>, colle-le ci-dessus, enregistre-le, puis touche « Se connecter à Google ».</li>
+        </ol>
+        <p class="muted small">Au premier essai, Google peut afficher « application non validée » : c’est normal pour un usage personnel. Choisis « Paramètres avancés », puis « Accéder à ComicShelf ».</p>
+      </details>
     </div>
   </section>
 
@@ -445,13 +467,20 @@ details.help code { background: var(--bg); padding: 2px 6px; border-radius: 6px;
 /* ===== types ===== */
 /** Genres (niveau 1) et styles (niveau 2). Les "thèmes" viendront plus tard. */
 const GENRES = ['Comics', 'Manga', 'Roman'];
+const LIBRARIES = [
+  { key: 'Comics', label: 'Comics', icon: '🦸' },
+  { key: 'Manga', label: 'Mangas', icon: '🐉' },
+  { key: 'Roman', label: 'Romans', icon: '📖' },
+];
+const libraryLabel = (genre) => (LIBRARIES.find((l) => l.key === genre) || {}).label || genre;
+const NOVEL_GENRES = ['Thriller', 'Science-fiction', 'Fantasy', 'Romance', 'Policier', 'Horreur', 'Historique', 'Jeunesse', 'Autre'];
 
 const GENRE_ICONS = { Comics: '🦸', Manga: '🐉', Roman: '📖' };
 
 const STYLES = {
   Comics: ['Marvel', 'DC', 'Autre'],
   Manga: ['Shonen', 'Seinen', 'Shojo', 'Josei'],
-  Roman: ['Science-fiction', 'Fantasy', 'Romance', 'Thriller', 'Historique', 'Littérature', 'Jeunesse', 'Horreur', 'Autre'],
+  Roman: ['Thriller', 'Science-fiction', 'Fantasy', 'Romance', 'Policier', 'Horreur', 'Historique', 'Jeunesse', 'Autre'],
 };
 
 const STYLE_COLORS = {
@@ -493,10 +522,11 @@ function normGenreStyle(genre, style) {
   let s = style || '';
   if (g === 'Thriller') {
     g = 'Roman';
-    s = 'Thriller';
+    if (!NOVEL_GENRES.includes(s)) s = 'Thriller';
   }
   if (g === 'Comics' && s !== 'Marvel' && s !== 'DC') s = 'Autre';
-  if (g === 'Roman' && ['Policier', 'Psychologique', 'Espionnage', 'Suspense'].includes(s)) s = 'Thriller';
+  if (g === 'Roman' && ['Psychologique', 'Espionnage', 'Suspense'].includes(s)) s = 'Thriller';
+  if (g === 'Roman' && !NOVEL_GENRES.includes(s)) s = 'Autre';
   return { genre: g, style: s };
 }
 
@@ -619,7 +649,7 @@ const MARVEL_WORDS = [
   'daredevil', 'wolverine', 'deadpool', 'fantastic four', 'quatre fantastiques',
   'gardiens de la galaxie', 'guardians of the galaxy', 'black panther', 'venom', 'punisher',
   'doctor strange', 'thanos', 'ms marvel', 'miles morales', 'ghost rider', 'moon knight',
-  'secret wars', 'infinity gauntlet', 'carnage', 'loki', 'eternals',
+  'secret wars', 'infinity gauntlet', 'carnage', 'loki', 'eternals', 'ultron', 'ant man', 'black widow', 'veuve noire', 'hawkeye', 'scarlet witch', 'sorciere rouge', 'captain marvel',
 ];
 
 const MANGA_WORDS = [
@@ -637,6 +667,112 @@ const MANGA_WORDS = [
 
 const hasAny = (paddedText, words) => words.some((w) => paddedText.includes(` ${w} `));
 const pad = (s) => ` ${norm(s)} `;
+
+const HEROES = {
+  Marvel: [
+    ['Spider-Man', ['spider man', 'spiderman', 'miles morales', 'ultimate spider man']],
+    ['Ultron', ['ultron']],
+    ['Thor', ['thor']],
+    ['Iron Man', ['iron man', 'tony stark']],
+    ['Captain America', ['captain america', 'capitaine america', 'steve rogers']],
+    ['Hulk', ['hulk', 'bruce banner']],
+    ['Wolverine', ['wolverine', 'logan']],
+    ['Deadpool', ['deadpool']],
+    ['Daredevil', ['daredevil']],
+    ['Doctor Strange', ['doctor strange', 'docteur strange', 'dr strange']],
+    ['Black Panther', ['black panther', 'panthere noire']],
+    ['Venom', ['venom']],
+    ['Carnage', ['carnage']],
+    ['Punisher', ['punisher']],
+    ['Ghost Rider', ['ghost rider']],
+    ['Moon Knight', ['moon knight']],
+    ['Loki', ['loki']],
+    ['Thanos', ['thanos']],
+    ['Ms. Marvel', ['ms marvel', 'kamala khan']],
+    ['Captain Marvel', ['captain marvel', 'carol danvers']],
+    ['Ant-Man', ['ant man']],
+    ['Black Widow', ['black widow', 'veuve noire']],
+    ['Hawkeye', ['hawkeye']],
+    ['Scarlet Witch', ['scarlet witch', 'sorciere rouge', 'wanda maximoff']],
+    ['X-Men', ['x men', 'xmen', 'mutants']],
+    ['Fantastic Four', ['fantastic four', 'quatre fantastiques']],
+    ['Gardiens de la Galaxie', ['gardiens de la galaxie', 'guardians of the galaxy']],
+    ['Avengers', ['avengers', 'vengeurs']],
+    ['Eternals', ['eternals', 'eternels']],
+  ],
+  DC: [
+    ['Batman', ['batman', 'bruce wayne', 'dark knight', 'chevalier noir']],
+    ['Superman', ['superman', 'clark kent', 'man of steel']],
+    ['Wonder Woman', ['wonder woman', 'diana prince']],
+    ['Flash', ['flash', 'barry allen', 'wally west']],
+    ['Green Lantern', ['green lantern', 'hal jordan']],
+    ['Aquaman', ['aquaman', 'arthur curry']],
+    ['Joker', ['joker']],
+    ['Harley Quinn', ['harley quinn']],
+    ['Catwoman', ['catwoman', 'selina kyle']],
+    ['Nightwing', ['nightwing', 'dick grayson']],
+    ['Robin', ['robin']],
+    ['Supergirl', ['supergirl', 'kara zor el']],
+    ['Shazam', ['shazam']],
+    ['Green Arrow', ['green arrow']],
+    ['Cyborg', ['cyborg']],
+    ['Swamp Thing', ['swamp thing']],
+    ['Teen Titans', ['teen titans', 'titans']],
+    ['Suicide Squad', ['suicide squad']],
+    ['Watchmen', ['watchmen']],
+    ['Sandman', ['sandman']],
+    ['Justice League', ['justice league', 'ligue de justice']],
+  ],
+};
+const HERO_NAMES = [...HEROES.Marvel, ...HEROES.DC].map(([name]) => name);
+
+/** Héros principal d'après série/titre/collection (pas le synopsis, trop de mentions secondaires). */
+function detectHero(book) {
+  if (!book || book.genre !== 'Comics') return '';
+  const text = pad([book.series, book.title, book.subtitle, book.collection].filter(Boolean).join(' '));
+  const universes = book.style === 'Marvel' || book.style === 'DC' ? [book.style] : ['Marvel', 'DC'];
+  for (const universe of universes) {
+    for (const [name, aliases] of HEROES[universe]) {
+      if (hasAny(text, aliases)) return name;
+    }
+  }
+  return 'Autres héros';
+}
+
+function detectNovelGenre(book) {
+  if (!book || book.genre !== 'Roman') return '';
+  if (NOVEL_GENRES.includes(book.novelGenre)) return book.novelGenre;
+  if (NOVEL_GENRES.includes(book.style) && book.style !== 'Autre') return book.style;
+  const categories = Array.isArray(book.categories) ? book.categories.join(' ') : book.categories || '';
+  const hit = classifyText(categories);
+  if (hit) {
+    const n = normGenreStyle(hit.genre, hit.style);
+    if (n.genre === 'Roman' && NOVEL_GENRES.includes(n.style)) return n.style;
+  }
+  const fromDesc = guessFromDescription(book.description || '');
+  if (fromDesc && fromDesc.genre === 'Roman' && NOVEL_GENRES.includes(fromDesc.style)) return fromDesc.style;
+  return 'Autre';
+}
+
+/** Ajoute bibliothèque / héros / genre roman sans perdre les anciens champs. */
+function enrichBook(b) {
+  if (!b || typeof b !== 'object') return b;
+  Object.assign(b, normGenreStyle(b.genre, b.style));
+  b.library = libraryLabel(b.genre);
+  if (b.genre === 'Comics') {
+    if (!b.hero) b.hero = detectHero(b);
+    b.novelGenre = '';
+  } else if (b.genre === 'Roman') {
+    b.novelGenre = detectNovelGenre(b);
+    b.style = b.novelGenre;
+    b.hero = '';
+  } else {
+    b.hero = '';
+    b.novelGenre = '';
+  }
+  if (!b.updatedAt) b.updatedAt = b.addedAt || 0;
+  return b;
+}
 
 /**
  * Règles par mot-clé sur les catégories / sujets / cellules d'un fichier.
@@ -1551,7 +1687,7 @@ function finalize(isbn, raw) {
     }
   }
 
-  return {
+  return enrichBook({
     isbn,
     genre,
     style,
@@ -1568,7 +1704,8 @@ function finalize(isbn, raw) {
     description,
     cover: raw.cover || '',
     coverSource: raw.cover ? raw.coverSource || '' : '',
-  };
+    categories: raw.categories || [],
+  });
 }
 
 /**
@@ -1618,6 +1755,7 @@ async function lookupIsbn(isbn, { fresh = false } = {}) {
     const info = await aniListInfo(draft.series);
     if (info) {
       if (!draft.style && info.style) draft.style = info.style;
+      enrichBook(draft);
       if (!draft.cover && info.cover && (await imageLoads(info.cover))) {
         draft.cover = info.cover;
         draft.coverSource = 'AniList (illustration de la série)';
@@ -1631,6 +1769,7 @@ async function lookupIsbn(isbn, { fresh = false } = {}) {
     const cv = await comicVineInfo(draft.series, draft.style, year);
     if (cv) {
       draft.style = cv.style;
+      draft.hero = detectHero({ ...draft, hero: '' });
       draft.certain = true;
       draft.reason = 'Comic Vine';
       if (!draft.cover && cv.cover && (await imageLoads(cv.cover))) {
@@ -1723,48 +1862,100 @@ function seriesRows(books, prefix) {
   return rows;
 }
 
-/**
- * Genre -> style -> série.
- * `genre` vaut 'all' (tous les genres, avec un titre par genre) ou le nom d'un genre.
- */
-function buildRows(all, genre, query) {
-  const q = (query || '').trim().toLowerCase();
-  const match = (b) =>
-    !q ||
-    b.title.toLowerCase().includes(q) ||
-    b.series.toLowerCase().includes(q) ||
-    (b.isbn || '').includes(q) ||
-    (b.authors || []).join(' ').toLowerCase().includes(q);
+const SORT_OPTIONS = {
+  all: [['library', 'Bibliothèque'], ['added', 'Date d’ajout'], ['title', 'Titre']],
+  Comics: [['universe-hero', 'Univers puis héros'], ['hero', 'Héros'], ['series', 'Série / titre'], ['added', 'Date d’ajout']],
+  Manga: [['style-series', 'Style puis série'], ['series', 'Série / titre'], ['added', 'Date d’ajout']],
+  Roman: [['novel-genre', 'Genre'], ['author', 'Auteur'], ['title', 'Titre'], ['added', 'Date d’ajout']],
+};
 
+function bookMatches(b, q) {
+  if (!q) return true;
+  const hay = norm([
+    b.title, b.series, b.subtitle, b.isbn, (b.authors || []).join(' '), b.publisher,
+    b.collection, b.library, b.hero, b.novelGenre, b.style,
+  ].filter(Boolean).join(' '));
+  return norm(q).split(' ').filter(Boolean).every((w) => hay.includes(w));
+}
+
+function flatRow(title, books, sortFn) {
+  return { kind: 'series', key: `flat:${title}`, series: title, singles: true, books: [...books].sort(sortFn) };
+}
+
+function groupedSeries(items, prefix, groupOf, order = []) {
+  const groups = new Map();
+  for (const b of items) {
+    const g = groupOf(b) || 'Non classé';
+    if (!groups.has(g)) groups.set(g, []);
+    groups.get(g).push(b);
+  }
+  const names = [...groups.keys()].sort((a, b) => {
+    const ia = order.indexOf(a); const ib = order.indexOf(b);
+    if (ia >= 0 || ib >= 0) return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
+    if (a === 'Autres héros' || a === 'Non classé') return 1;
+    if (b === 'Autres héros' || b === 'Non classé') return -1;
+    return a.localeCompare(b, 'fr');
+  });
   const rows = [];
-  for (const g of genre === 'all' ? GENRES : [genre]) {
-    const inGenre = all.filter((b) => b.genre === g && match(b));
-    if (!inGenre.length) continue;
-    if (genre === 'all') rows.push({ kind: 'genre', key: `g:${g}`, title: g, count: inGenre.length });
-
-    // Livre sans style : "Autre" (sauf pour les mangas, où l'absence de style est normale)
-    const eff = (b) => b.style || (g === 'Manga' ? '' : 'Autre');
-    const known = STYLES[g] || [];
-    const extra = [...new Set(inGenre.map(eff))].filter((s) => s && !known.includes(s));
-    const order = [...known, ...extra, ...(g === 'Manga' ? [''] : [])];
-    const anyStyled = inGenre.some((b) => eff(b) !== '');
-
-    for (const s of order) {
-      const items = inGenre.filter((b) => eff(b) === s);
-      if (!items.length) continue;
-      if (s !== '' || anyStyled) {
-        rows.push({ kind: 'style', key: `s:${g}:${s}`, title: s || 'Non classé', style: s, count: items.length });
-      }
-      rows.push(...seriesRows(items, `${g}:${s}`));
-    }
+  for (const name of names) {
+    const list = groups.get(name);
+    rows.push({ kind: 'style', key: `g:${prefix}:${name}`, title: name, style: name, count: list.length });
+    rows.push(...seriesRows(list, `${prefix}:${name}`));
   }
   return rows;
+}
+
+/**
+ * Bibliothèque choisie + tri choisi.
+ * genre = 'all' | 'Comics' | 'Manga' | 'Roman' (clé historique conservée).
+ */
+function buildRows(all, genre, query, sortMode = '') {
+  const items = all.map((b) => enrichBook({ ...b })).filter((b) => (genre === 'all' || b.genre === genre) && bookMatches(b, query));
+  if (!items.length) return [];
+  const mode = sortMode || SORT_OPTIONS[genre]?.[0]?.[0] || 'library';
+  const byAdded = (a, b) => (b.addedAt || 0) - (a.addedAt || 0) || a.title.localeCompare(b.title, 'fr');
+  const byTitle = (a, b) => (a.series || a.title).localeCompare(b.series || b.title, 'fr') || byVolume(a, b);
+  const byAuthor = (a, b) => ((a.authors || [])[0] || 'Auteur inconnu').localeCompare((b.authors || [])[0] || 'Auteur inconnu', 'fr') || byTitle(a, b);
+
+  if (mode === 'added') return [flatRow('Du plus récent au plus ancien', items, byAdded)];
+  if (mode === 'title' || mode === 'series') {
+    if (genre === 'Roman' && mode === 'title') return [flatRow('Par titre', items, byTitle)];
+    return seriesRows(items, `${genre}:series`);
+  }
+  if (genre === 'all') {
+    const rows = [];
+    for (const lib of LIBRARIES) {
+      const inLib = items.filter((b) => b.genre === lib.key);
+      if (!inLib.length) continue;
+      rows.push({ kind: 'genre', key: `lib:${lib.key}`, title: lib.label, icon: lib.icon, count: inLib.length });
+      rows.push(...buildRows(inLib, lib.key, '', SORT_OPTIONS[lib.key][0][0]));
+    }
+    return rows;
+  }
+  if (genre === 'Comics' && mode === 'hero') return groupedSeries(items, 'Comics:hero', (b) => b.hero || 'Autres héros');
+  if (genre === 'Comics') {
+    const rows = [];
+    for (const universe of ['Marvel', 'DC', 'Autre']) {
+      const inUniverse = items.filter((b) => (b.style || 'Autre') === universe);
+      if (!inUniverse.length) continue;
+      rows.push({ kind: 'style', key: `u:${universe}`, title: universe, style: universe, count: inUniverse.length });
+      for (const row of groupedSeries(inUniverse, `Comics:${universe}`, (b) => b.hero || 'Autres héros')) {
+        rows.push(row.kind === 'style' ? { ...row, kind: 'subgroup' } : row);
+      }
+    }
+    return rows;
+  }
+  if (genre === 'Manga') return groupedSeries(items, 'Manga:style', (b) => b.style || 'Non classé', STYLES.Manga);
+  if (genre === 'Roman' && mode === 'author') return groupedSeries(items, 'Roman:author', (b) => (b.authors || [])[0] || 'Auteur inconnu');
+  if (genre === 'Roman') return groupedSeries(items, 'Roman:genre', (b) => b.novelGenre || 'Autre', NOVEL_GENRES);
+  return seriesRows(items, `${genre}:fallback`);
 }
 
 
 /* ===== store ===== */
 
-const KEY = 'comicshelf:books:v1';
+const KEY = 'comicshelf:books:v2';
+const OLD_KEY = 'comicshelf:books:v1';
 
 /**
  * Anciennes fiches (type comic/manga + univers) -> nouveau modèle (genre + style).
@@ -1791,16 +1982,25 @@ function migrate(b) {
   if (typeof b.style !== 'string') b.style = '';
   Object.assign(b, normGenreStyle(b.genre, b.style));
   if (b.volume === undefined) b.volume = null;
+  if (!Array.isArray(b.authors)) b.authors = b.authors ? [String(b.authors)] : [];
+  if (!b.title) b.title = b.series || '';
+  if (!b.series) b.series = b.title || '';
   delete b.type;
   delete b.universe;
-  return b;
+  return enrichBook(b);
 }
 
 function loadBooks() {
   try {
-    const raw = localStorage.getItem(KEY);
+    const rawV2 = localStorage.getItem(KEY);
+    const raw = rawV2 || localStorage.getItem(OLD_KEY);
     const data = raw ? JSON.parse(raw) : [];
-    return Array.isArray(data) ? data.map(migrate).filter(Boolean) : [];
+    const migrated = Array.isArray(data) ? data.map(migrate).filter(Boolean) : [];
+    if (!rawV2 && raw) {
+      // Migration v1 -> v2 : on écrit la nouvelle clé, sans supprimer l'ancienne (filet de sécurité).
+      try { localStorage.setItem(KEY, JSON.stringify(migrated)); } catch { /* stockage bloqué */ }
+    }
+    return migrated;
   } catch {
     return [];
   }
@@ -2088,7 +2288,9 @@ function rowsToBooks(rows, mapping, opts = {}) {
       description: get(row, 'description'),
       cover: get(row, 'cover'),
       pending,
+      categories: [get(row, 'genre'), get(row, 'style')].filter(Boolean),
     });
+    enrichBook(books[books.length - 1]);
   }
   return { books, invalid };
 }
@@ -2187,6 +2389,9 @@ function fillMissing(target, src) {
     out.authors = src.authors;
     changed = true;
   }
+  const before = JSON.stringify([out.hero, out.novelGenre, out.library]);
+  enrichBook(out);
+  if (JSON.stringify([out.hero, out.novelGenre, out.library]) !== before) changed = true;
   return changed ? out : null;
 }
 
@@ -2222,7 +2427,7 @@ async function getToken(clientId) {
       scope: SCOPE,
       callback: (r) => {
         if (r.error) reject(new Error(r.error_description || r.error));
-        else resolve(r.access_token);
+        else resolve({ token: r.access_token, expiresAt: Date.now() + Math.max(60, Number(r.expires_in || 3600) - 60) * 1000 });
       },
       error_callback: (e) => {
         reject(new Error(e && e.type === 'popup_closed' ? 'Connexion annulée.' : (e && (e.message || e.type)) || 'Connexion refusée.'));
@@ -2321,11 +2526,14 @@ const labelOf = (b) => `${b.series}${b.volume !== null && b.volume !== undefined
 
 let books = loadBooks();
 let view = 'home'; // 'home' (accueil) | 'coll' (collection)
-let genreFilter = 'all'; // 'all' ou un genre
+let genreFilter = 'all'; // 'all' ou clé de bibliothèque (Comics/Manga/Roman)
 let query = '';
+let sortByLibrary = {};
+try { sortByLibrary = JSON.parse(localStorage.getItem('comicshelf:sorts:v1') || '{}') || {}; } catch { sortByLibrary = {}; }
 
 function persist() {
   if (!saveBooks(books)) toast('⚠️ Impossible d’enregistrer (stockage plein ou bloqué)');
+  scheduleDriveSync();
 }
 
 let toastTimer = null;
@@ -2388,16 +2596,28 @@ function renderHome() {
   $('home-count').textContent = books.length ? `${books.length} livre${plural(books.length, '', 's')}` : '';
   const box = $('home-recent');
   box.replaceChildren();
+  $('home-libraries').replaceChildren(
+    h('div', { class: 'library-cards' }, LIBRARIES.map((lib) =>
+      h('button', { class: 'library-card', type: 'button', onclick: () => { genreFilter = lib.key; showView('coll'); } },
+        h('span', { class: 'ico' }, lib.icon), h('b', {}, lib.label), h('small', {}, '0 livre')))),
+  );
   if (!books.length) {
     box.append(
       h(
         'p',
         { class: 'home-empty' },
-        'Ta collection est vide. Scanne ton premier livre, ou importe un fichier existant depuis le menu ⋯.',
+        'Ta collection est vide. Scanne ton premier livre, ou importe un fichier existant depuis Collection → Réglages.',
       ),
     );
     return;
   }
+  const libs = $('home-libraries');
+  libs.replaceChildren(
+    h('div', { class: 'library-cards' }, LIBRARIES.map((lib) =>
+      h('button', { class: 'library-card', type: 'button', onclick: () => { genreFilter = lib.key; showView('coll'); } },
+        h('span', { class: 'ico' }, lib.icon), h('b', {}, lib.label),
+        h('small', {}, `${books.filter((b) => b.genre === lib.key).length} livre${plural(books.filter((b) => b.genre === lib.key).length, '', 's')}`)))),
+  );
   const recent = [...books].sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0)).slice(0, 10);
   box.append(
     h(
@@ -2420,8 +2640,8 @@ function renderCollection() {
   bar.hidden = total === 0;
   bar.replaceChildren(
     ...[
-      ['all', 'Tous', total],
-      ...GENRES.map((g) => [g, `${GENRE_ICONS[g]} ${g}`, books.filter((b) => b.genre === g).length]),
+      ['all', 'Toutes', total],
+      ...LIBRARIES.map((lib) => [lib.key, `${lib.icon} ${lib.label}`, books.filter((b) => b.genre === lib.key).length]),
     ].map(([key, label, n]) =>
       h(
         'button',
@@ -2441,7 +2661,13 @@ function renderCollection() {
 
   const list = $('list');
   list.replaceChildren();
-  const rows = buildRows(books, genreFilter, query);
+  const sortSel = $('sort-select');
+  const options = SORT_OPTIONS[genreFilter] || SORT_OPTIONS.all;
+  if (!options.some(([v]) => v === sortByLibrary[genreFilter])) sortByLibrary[genreFilter] = options[0][0];
+  sortSel.replaceChildren(...options.map(([v, label]) => h('option', { value: v }, label)));
+  sortSel.value = sortByLibrary[genreFilter];
+  sortSel.disabled = total === 0;
+  const rows = buildRows(books, genreFilter, query, sortByLibrary[genreFilter]);
 
   if (rows.length === 0) {
     list.append(
@@ -2449,7 +2675,7 @@ function renderCollection() {
         'div',
         { class: 'empty' },
         h('div', { class: 'big' }, total === 0 ? '📚' : '🔎'),
-        h('h2', {}, total === 0 ? 'Ta collection est vide' : query ? 'Aucun résultat' : 'Aucun livre dans ce genre'),
+        h('h2', {}, total === 0 ? 'Ta collection est vide' : query ? 'Aucun résultat' : 'Aucun livre dans cette bibliothèque'),
         total === 0
           ? h(
               'button',
@@ -2468,11 +2694,13 @@ function renderCollection() {
         h(
           'div',
           { class: 'genre-header' },
-          h('span', {}, GENRE_ICONS[row.title]),
+          h('span', {}, row.icon || GENRE_ICONS[row.title] || '📚'),
           h('span', { class: 'name' }, row.title),
           h('span', { class: 'count' }, row.count),
         ),
       );
+    } else if (row.kind === 'subgroup') {
+      list.append(h('div', { class: 'subgroup-header' }, `${row.title} · ${row.count}`));
     } else if (row.kind === 'style') {
       list.append(
         h(
@@ -2506,6 +2734,11 @@ document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () 
 
 $('search').addEventListener('input', (e) => {
   query = e.target.value;
+  renderCollection();
+});
+$('sort-select').addEventListener('change', (e) => {
+  sortByLibrary[genreFilter] = e.target.value;
+  try { localStorage.setItem('comicshelf:sorts:v1', JSON.stringify(sortByLibrary)); } catch { /* stockage bloqué */ }
   renderCollection();
 });
 
@@ -2782,6 +3015,11 @@ const EMPTY = {
   publishedDate: '',
   description: '',
   cover: '',
+  library: 'Comics',
+  hero: 'Autres héros',
+  novelGenre: '',
+  categories: [],
+  collection: '',
 };
 
 let formState = null;
@@ -2927,7 +3165,7 @@ function renderForm() {
       h(
         'div',
         { class: 'detected' },
-        h('span', {}, `${GENRE_ICONS[d.genre]} ${d.genre}${d.style ? ' · ' + d.style : ''}`, d.certain === false ? h('small', { class: 'uncertain' }, ' ⚠️ à vérifier') : null),
+        h('span', {}, `${GENRE_ICONS[d.genre]} ${libraryLabel(d.genre)}${d.genre === 'Comics' ? ` · ${d.style || 'Autre'} · ${d.hero || 'Autres héros'}` : d.genre === 'Roman' ? ` · ${d.novelGenre || d.style || 'Autre'}` : d.style ? ' · ' + d.style : ''}`, d.certain === false ? h('small', { class: 'uncertain' }, ' ⚠️ à vérifier') : null),
         h('button', { type: 'button', class: 'linkbtn', onclick: () => { s.edit = true; renderForm(); } }, '✏️ Modifier'),
       ),
     );
@@ -2950,7 +3188,7 @@ function renderForm() {
   }
 
   // Genre
-  body.append(h('label', { class: 'lbl' }, 'Genre'));
+  body.append(h('label', { class: 'lbl' }, 'Bibliothèque'));
   body.append(
     h(
       'div',
@@ -2965,18 +3203,22 @@ function renderForm() {
               if (d.genre !== g) {
                 d.genre = g;
                 d.style = g === 'Comics' ? guessComicStyle(d.publisher, d.title, '', d.collection || '') : defaultStyle(g);
+                d.hero = '';
+                d.novelGenre = g === 'Roman' ? detectNovelGenre({ ...d, novelGenre: '', style: d.style }) : '';
+                if (g === 'Roman') d.style = d.novelGenre;
+                enrichBook(d);
               }
               renderForm();
             },
           },
-          `${GENRE_ICONS[g]} ${g}`,
+          `${GENRE_ICONS[g]} ${libraryLabel(g)}`,
         ),
       ),
     ),
   );
 
   // Style (toucher le style choisi l'enlève)
-  body.append(h('label', { class: 'lbl' }, 'Style'));
+  body.append(h('label', { class: 'lbl' }, d.genre === 'Comics' ? 'Univers' : d.genre === 'Roman' ? 'Genre du roman' : 'Style manga'));
   body.append(
     h(
       'div',
@@ -2990,7 +3232,10 @@ function renderForm() {
             class: `chip${on ? ' on' : ''}`,
             style: on ? `background:${styleColor(st)};border-color:${styleColor(st)}` : '',
             onclick: () => {
-              d.style = on ? '' : st;
+              d.style = on ? (d.genre === 'Manga' ? '' : 'Autre') : st;
+              if (d.genre === 'Roman') d.novelGenre = d.style;
+              if (d.genre === 'Comics') d.hero = detectHero({ ...d, hero: '' });
+              enrichBook(d);
               renderForm();
             },
           },
@@ -3000,6 +3245,13 @@ function renderForm() {
     ),
   );
 
+  if (d.genre === 'Comics') {
+    body.append(h('label', { class: 'lbl' }, 'Héros principal (modifiable)'));
+    const heroInput = textField(d.hero || 'Autres héros', 'Ex. Spider-Man, Thor, Ultron, Batman…', (v) => (d.hero = v), { list: 'hero-list' });
+    const heroList = h('datalist', { id: 'hero-list' }, [...HERO_NAMES, 'Autres héros'].map((name) => h('option', { value: name })));
+    body.append(heroInput, heroList);
+  }
+
   body.append(
     h(
       'label',
@@ -3007,7 +3259,7 @@ function renderForm() {
       d.genre === 'Manga' ? 'Saga (ex. One Piece)' : d.genre === 'Comics' ? 'Série (ex. Batman)' : 'Titre du livre ou de la saga',
     ),
   );
-  body.append(textField(d.series, 'Titre ou nom de la série', (v) => (d.series = v)));
+  body.append(textField(d.series, 'Titre ou nom de la série', (v) => { d.series = v; if (d.genre === 'Comics' && !d.hero) d.hero = detectHero(d); }));
 
   body.append(h('label', { class: 'lbl' }, 'Numéro du tome'));
   body.append(textField(s.volumeText, 'Vide si livre seul', (v) => (s.volumeText = v), { inputmode: 'numeric' }));
@@ -3048,13 +3300,15 @@ function saveForm(thenScan) {
     volume: digits ? Number(digits) : null,
     style: d.style || '',
     pending: false,
+    updatedAt: Date.now(),
   };
+  enrichBook(data);
 
   const editingId = s.editingId;
   if (editingId) {
     books = books.map((b) => (b.id === editingId ? { ...b, ...data, id: b.id, addedAt: b.addedAt } : b));
   } else {
-    books = [...books, { ...data, id: newId(), addedAt: Date.now() }];
+    books = [...books, { ...data, id: newId(), addedAt: Date.now(), updatedAt: Date.now() }];
   }
   persist();
 
@@ -3065,7 +3319,7 @@ function saveForm(thenScan) {
     renderDetail();
     toast('Modifié ✓');
   } else {
-    toast('Ajouté ✓');
+    toast(`Ajouté dans ${libraryLabel(data.genre)} ✓`);
     if (thenScan) openScan();
   }
 }
@@ -3124,8 +3378,11 @@ function renderDetail() {
     h(
       'div',
       { class: 'tags' },
-      h('span', { class: 'tag' }, `${GENRE_ICONS[book.genre] || ''} ${book.genre}`),
-      book.style ? h('span', { class: 'tag', style: `background:${styleColor(book.style)}` }, book.style) : null,
+      h('span', { class: 'tag' }, `${GENRE_ICONS[book.genre] || ''} ${libraryLabel(book.genre)}`),
+      book.genre === 'Comics' ? h('span', { class: 'tag', style: `background:${styleColor(book.style)}` }, book.style || 'Autre') : null,
+      book.genre === 'Comics' && book.hero ? h('span', { class: 'tag' }, book.hero) : null,
+      book.genre === 'Roman' ? h('span', { class: 'tag', style: `background:${styleColor(book.novelGenre || book.style)}` }, book.novelGenre || book.style || 'Autre') : null,
+      book.genre === 'Manga' && book.style ? h('span', { class: 'tag', style: `background:${styleColor(book.style)}` }, book.style) : null,
       book.volume !== null ? h('span', { class: 'tag' }, `Tome ${book.volume}`) : null,
     ),
     h('h2', { class: 'detail-title' }, book.series),
@@ -3167,6 +3424,7 @@ function renderDetail() {
         onclick: () => {
           const label = `${book.series}${book.volume !== null ? ` #${book.volume}` : ''}`;
           if (!confirm(`Supprimer « ${label} » de ta collection ?`)) return;
+          recordDeletion(book);
           books = books.filter((b) => b.id !== book.id);
           persist();
           closeDetail();
@@ -3186,23 +3444,29 @@ $('zoom').addEventListener('click', () => {
 });
 
 /* ------------------------------------------------------------------ */
-/* Menu : sauvegarde, restauration, installation                       */
+/* Menu Google (☰ en haut à gauche) + Réglages en bas de Collection */
 /* ------------------------------------------------------------------ */
 
-$('menu-btn').addEventListener('click', () => ($('menu').hidden = false));
-$('menu-btn-home').addEventListener('click', () => ($('menu').hidden = false));
+function openGoogleMenu() {
+  $('menu').hidden = false;
+  $('drive-client').value = getClientId();
+  $('origin-hint').textContent = location.origin;
+  driveStatus('');
+  renderDriveState();
+  loadGoogle().catch(() => {});
+}
+$('menu-btn').addEventListener('click', openGoogleMenu);
+$('menu-btn-home').addEventListener('click', openGoogleMenu);
 $('menu-close').addEventListener('click', () => ($('menu').hidden = true));
 $('menu').addEventListener('click', (e) => {
   if (e.target === $('menu')) $('menu').hidden = true;
 });
 
 $('manual-add-btn').addEventListener('click', () => {
-  $('menu').hidden = true;
   openForm({});
 });
 
 $('export-btn').addEventListener('click', () => {
-  $('menu').hidden = true;
   const blob = new Blob([JSON.stringify(books, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = h('a', { href: url, download: 'comicshelf-collection.json' });
@@ -3345,7 +3609,7 @@ function renderImport() {
 
 function confirmImport(plan) {
   const now = Date.now();
-  const added = plan.fresh.map((b, i) => ({ ...b, id: newId(), addedAt: now + i }));
+  const added = plan.fresh.map((b, i) => enrichBook({ ...b, id: newId(), addedAt: now + i, updatedAt: now + i }));
 
   // Pour les doublons, on ne touche pas aux fiches, on complète seulement leurs champs vides
   const patched = new Map();
@@ -3353,7 +3617,7 @@ function confirmImport(plan) {
     const p = fillMissing(patched.get(match.id) || match, book);
     if (p) patched.set(match.id, p);
   }
-  books = [...books.map((b) => patched.get(b.id) || b), ...added];
+  books = [...books.map((b) => (patched.has(b.id) ? enrichBook({ ...patched.get(b.id), updatedAt: now }) : b)), ...added];
   persist();
 
   const enrich = imp.enrich;
@@ -3374,7 +3638,6 @@ $('import-btn').addEventListener('click', () => $('import-file').click());
 $('import-file').addEventListener('change', async (e) => {
   const file = e.target.files && e.target.files[0];
   e.target.value = '';
-  $('menu').hidden = true;
   if (!file) return;
   try {
     openImport(file.name, parseFile(file.name, decodeBytes(await file.arrayBuffer())));
@@ -3463,7 +3726,7 @@ async function runEnrich() {
     let next = null;
     if (res) next = b.pending ? { ...b, ...res, isbn: b.isbn || res.isbn, pending: false } : fillMissing(b, res);
     if (next) {
-      books = books.map((x) => (x.id === id ? { ...next, id, addedAt: b.addedAt } : x));
+      books = books.map((x) => (x.id === id ? enrichBook({ ...next, id, addedAt: b.addedAt, updatedAt: Date.now() }) : x));
       updated++;
     } else {
       missed++;
@@ -3484,7 +3747,6 @@ async function runEnrich() {
 }
 
 $('cv-btn').addEventListener('click', () => {
-  $('menu').hidden = true;
   const cur = getComicVineKey();
   const k = prompt(
     'Clé API Comic Vine (gratuite sur comicvine.gamespot.com/api).\nElle aide à reconnaître Marvel / DC et à trouver une illustration pour les comics.\nElle reste sur ce téléphone. Laisse vide pour la retirer.',
@@ -3496,14 +3758,12 @@ $('cv-btn').addEventListener('click', () => {
 });
 
 $('enrich-btn').addEventListener('click', () => {
-  $('menu').hidden = true;
   runEnrich();
 });
 
 /* ---------- Supprimer les doublons déjà présents ---------- */
 
 $('dedupe-btn').addEventListener('click', () => {
-  $('menu').hidden = true;
   const { kept, removed } = dedupeBooks(books);
   if (!removed.length) {
     toast('Aucun doublon trouvé ✓');
@@ -3514,6 +3774,7 @@ $('dedupe-btn').addEventListener('click', () => {
     `${removed.length} doublon${plural(removed.length, '', 's')} trouvé${plural(removed.length, '', 's')} :\n${list}` +
     `${removed.length > 8 ? '\n…' : ''}\n\nLes supprimer ? (la fiche la plus complète est gardée)`;
   if (!confirm(msg)) return;
+  removed.forEach((r) => recordDeletion(r.book));
   books = kept;
   persist();
   render();
@@ -3525,83 +3786,175 @@ $('dedupe-btn').addEventListener('click', () => {
 /* ------------------------------------------------------------------ */
 
 const CLIENT_KEY = 'comicshelf:gclient';
+const DRIVE_CONNECTED_KEY = 'comicshelf:gdrive-connected';
+const DRIVE_LAST_SYNC_KEY = 'comicshelf:gdrive-last-sync';
+const DELETED_KEY = 'comicshelf:deleted:v1';
+let driveToken = null;
+let driveTokenExpiresAt = 0;
+let driveSyncTimer = null;
+let driveSyncing = false;
+let driveSyncQueued = false;
 
 function getClientId() {
+  try { return localStorage.getItem(CLIENT_KEY) || ''; } catch { return ''; }
+}
+function driveConnected() {
+  try { return localStorage.getItem(DRIVE_CONNECTED_KEY) === '1' && !!getClientId(); } catch { return false; }
+}
+function driveStatus(msg) { $('drive-status').textContent = msg; }
+function renderDriveState() {
+  const connected = driveConnected();
+  const configured = !!getClientId();
+  const last = Number(localStorage.getItem(DRIVE_LAST_SYNC_KEY) || 0);
+  const lastTxt = last ? `Dernière synchronisation : ${new Date(last).toLocaleString('fr-FR')}.` : 'Aucune synchronisation pour le moment.';
+  const state = $('drive-state');
+  state.classList.toggle('off', !connected);
+  state.innerHTML = connected
+    ? `☁️ <b>Google connecté</b><br><span class="muted">Sauvegarde automatique activée. ${lastTxt}</span>`
+    : configured
+      ? `☁️ <b>Google non connecté</b><br><span class="muted">Identifiant enregistré. Touche « Se connecter à Google » pour activer la sauvegarde automatique. ${lastTxt}</span>`
+      : '☁️ <b>Google non configuré</b><br><span class="muted">Première connexion : crée ton identifiant client Google ci-dessous (une seule fois), puis connecte-toi. Ensuite, chaque ajout, modification ou suppression sera sauvegardé automatiquement dans ton Drive.</span>';
+  $('drive-connect').textContent = connected ? 'Reconnecter / synchroniser avec Google' : 'Se connecter à Google';
+  $('drive-disconnect').hidden = !connected;
+  $('drive-up').hidden = !configured;
+  $('drive-down').hidden = !configured;
+  const setup = $('drive-setup');
+  if (setup) setup.open = !configured;
+}
+
+function bookKey(b) {
+  const isbn = toIsbn13(b.isbn || '') || cleanIsbn(b.isbn || '');
+  if (isbn) return `isbn:${isbn}`;
+  if (b.id) return `id:${b.id}`;
+  return `sv:${norm(b.series || b.title)}|${b.volume ?? ''}`;
+}
+function loadDeletions() {
   try {
-    return localStorage.getItem(CLIENT_KEY) || '';
-  } catch {
-    return '';
+    const data = JSON.parse(localStorage.getItem(DELETED_KEY) || '[]');
+    return Array.isArray(data) ? data.filter((x) => x && x.key && x.deletedAt) : [];
+  } catch { return []; }
+}
+function saveDeletions(list) {
+  try { localStorage.setItem(DELETED_KEY, JSON.stringify(list.slice(-500))); } catch { /* stockage bloqué */ }
+}
+function recordDeletion(book) {
+  const key = bookKey(book);
+  const list = loadDeletions().filter((x) => x.key !== key);
+  list.push({ key, deletedAt: Date.now() });
+  saveDeletions(list);
+}
+function mergeDeletions(a, b) {
+  const map = new Map();
+  for (const x of [...(a || []), ...(b || [])]) {
+    if (!x || !x.key) continue;
+    if (!map.has(x.key) || x.deletedAt > map.get(x.key).deletedAt) map.set(x.key, x);
+  }
+  return [...map.values()];
+}
+/** Fusion sûre : union par ISBN/id, fiche la plus récente gagne, suppressions récentes respectées. */
+function mergeCollections(localBooks, remoteBooks, localDeleted = [], remoteDeleted = []) {
+  const deletions = mergeDeletions(localDeleted, remoteDeleted);
+  const deletedAt = new Map(deletions.map((x) => [x.key, x.deletedAt]));
+  const map = new Map();
+  for (const raw of [...(remoteBooks || []), ...(localBooks || [])]) {
+    const b = migrate({ ...raw });
+    if (!b) continue;
+    const key = bookKey(b);
+    const stamp = b.updatedAt || b.addedAt || 0;
+    if ((deletedAt.get(key) || 0) > stamp) continue;
+    const old = map.get(key);
+    if (!old || stamp >= (old.updatedAt || old.addedAt || 0)) map.set(key, b);
+  }
+  return { books: [...map.values()], deletions };
+}
+function drivePayload() {
+  return JSON.stringify({ app: 'ComicShelf', version: 2, exportedAt: Date.now(), books, deleted: loadDeletions() }, null, 2);
+}
+function parseDrivePayload(text) {
+  const data = JSON.parse(text);
+  if (Array.isArray(data)) return { books: data, deleted: [] };
+  return { books: Array.isArray(data.books) ? data.books : [], deleted: Array.isArray(data.deleted) ? data.deleted : [] };
+}
+
+async function ensureDriveToken(interactive = true) {
+  const id = ($('drive-client').value || getClientId()).trim();
+  if (!/\.apps\.googleusercontent\.com$/.test(id)) {
+    throw new Error('Colle d’abord ton identifiant client Google dans l’aide « Première connexion » ci-dessous.');
+  }
+  try { localStorage.setItem(CLIENT_KEY, id); } catch { /* stockage bloqué */ }
+  if (driveToken && Date.now() < driveTokenExpiresAt) return driveToken;
+  const auth = await getToken(id);
+  driveToken = auth.token;
+  driveTokenExpiresAt = auth.expiresAt;
+  try { localStorage.setItem(DRIVE_CONNECTED_KEY, '1'); } catch { /* stockage bloqué */ }
+  renderDriveState();
+  return driveToken;
+}
+
+async function syncDrive({ interactive = false, announce = false } = {}) {
+  if (!driveConnected() && !interactive) return false;
+  if (driveSyncing) { driveSyncQueued = true; return false; }
+  driveSyncing = true;
+  try {
+    const token = await ensureDriveToken(interactive);
+    const remoteText = await downloadCollection(token);
+    if (remoteText !== null) {
+      const remote = parseDrivePayload(remoteText);
+      const merged = mergeCollections(books, remote.books, loadDeletions(), remote.deleted);
+      const changed = JSON.stringify(merged.books) !== JSON.stringify(books);
+      books = merged.books;
+      saveDeletions(merged.deletions);
+      saveBooks(books);
+      if (changed) render();
+    }
+    await uploadCollection(token, drivePayload());
+    try { localStorage.setItem(DRIVE_LAST_SYNC_KEY, String(Date.now())); } catch { /* stockage bloqué */ }
+    renderDriveState();
+    if (announce) driveStatus(`✅ Synchronisé avec Google Drive : ${books.length} livre${plural(books.length, '', 's')} (${new Date().toLocaleString('fr-FR')}).`);
+    return true;
+  } catch (err) {
+    if (announce || interactive) driveStatus('❌ ' + (err && err.message ? err.message : 'Erreur inconnue'));
+    return false;
+  } finally {
+    driveSyncing = false;
+    if (driveSyncQueued) {
+      driveSyncQueued = false;
+      scheduleDriveSync(300);
+    }
   }
 }
 
-function driveStatus(msg) {
-  $('drive-status').textContent = msg;
+function scheduleDriveSync(delay = 1500) {
+  if (!driveConnected()) return;
+  clearTimeout(driveSyncTimer);
+  driveSyncTimer = setTimeout(() => syncDrive({ interactive: false }), delay);
 }
-
-$('drive-btn').addEventListener('click', () => {
-  $('menu').hidden = true;
-  $('drive').hidden = false;
-  $('drive-client').value = getClientId();
-  $('origin-hint').textContent = location.origin;
-  driveStatus('');
-  loadGoogle().catch(() => {}); // préchargé pour que la fenêtre de connexion s'ouvre au premier clic
-});
-$('drive-close').addEventListener('click', () => ($('drive').hidden = true));
 
 $('drive-save-id').addEventListener('click', () => {
   const v = $('drive-client').value.trim();
-  try {
-    localStorage.setItem(CLIENT_KEY, v);
-  } catch {
-    /* stockage bloqué */
-  }
-  driveStatus(v ? 'Identifiant enregistré ✓' : 'Identifiant effacé');
+  try { localStorage.setItem(CLIENT_KEY, v); } catch { /* stockage bloqué */ }
+  driveStatus(v ? 'Identifiant enregistré ✓ Tu peux te connecter à Google.' : 'Identifiant effacé');
+  renderDriveState();
 });
-
-async function withDrive(fn) {
-  const id = $('drive-client').value.trim();
-  if (!/\.apps\.googleusercontent\.com$/.test(id)) {
-    driveStatus('Colle d’abord ton identifiant client Google (voir l’aide ci-dessous).');
-    return;
-  }
-  try {
-    localStorage.setItem(CLIENT_KEY, id);
-  } catch {
-    /* stockage bloqué */
-  }
+$('drive-connect').addEventListener('click', async () => {
   driveStatus('Connexion à Google…');
-  try {
-    await fn(await getToken(id));
-  } catch (err) {
-    driveStatus('❌ ' + (err && err.message ? err.message : 'Erreur inconnue'));
-  }
-}
-
-$('drive-up').addEventListener('click', () =>
-  withDrive(async (token) => {
-    if (!books.length) {
-      driveStatus('Ta collection est vide : sauvegarder maintenant écraserait ta sauvegarde Drive. Récupère-la d’abord.');
-      return;
-    }
-    driveStatus('Envoi en cours…');
-    await uploadCollection(token, JSON.stringify(books, null, 2));
-    driveStatus(`✅ ${books.length} livres sauvegardés sur ton Drive (${new Date().toLocaleString('fr-FR')}).`);
-  }),
-);
-
-$('drive-down').addEventListener('click', () =>
-  withDrive(async (token) => {
-    driveStatus('Téléchargement…');
-    const text = await downloadCollection(token);
-    if (text === null) {
-      driveStatus('Aucune sauvegarde trouvée sur ton Drive. Fais d’abord « Sauvegarder sur Google Drive ».');
-      return;
-    }
-    const parsed = parseFile('comicshelf-collection.json', text);
-    $('drive').hidden = true;
-    openImport('Google Drive', parsed); // même contrôle des doublons que pour un fichier
-  }),
-);
+  await syncDrive({ interactive: true, announce: true });
+});
+$('drive-up').addEventListener('click', async () => {
+  driveStatus('Synchronisation en cours…');
+  await syncDrive({ interactive: true, announce: true });
+});
+$('drive-down').addEventListener('click', async () => {
+  driveStatus('Récupération et fusion en cours…');
+  await syncDrive({ interactive: true, announce: true });
+});
+$('drive-disconnect').addEventListener('click', () => {
+  driveToken = null;
+  driveTokenExpiresAt = 0;
+  try { localStorage.removeItem(DRIVE_CONNECTED_KEY); } catch { /* stockage bloqué */ }
+  renderDriveState();
+  driveStatus('Déconnecté sur cet appareil. Ta collection locale et ta sauvegarde Drive sont conservées.');
+});
 
 let installPrompt = null;
 window.addEventListener('beforeinstallprompt', (e) => {
@@ -3615,7 +3968,6 @@ window.addEventListener('appinstalled', () => {
   toast('App installée ✓');
 });
 $('install-btn').addEventListener('click', async () => {
-  $('menu').hidden = true;
   if (!installPrompt) return;
   installPrompt.prompt();
   await installPrompt.userChoice;
@@ -3628,6 +3980,8 @@ $('install-btn').addEventListener('click', async () => {
 /* ------------------------------------------------------------------ */
 
 render();
+renderDriveState();
+if (driveConnected()) setTimeout(() => syncDrive({ interactive: false }), 800);
 
 // Demande au navigateur de ne pas effacer la collection automatiquement
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
