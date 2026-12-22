@@ -229,8 +229,6 @@ details.help code { background: var(--bg); padding: 2px 6px; border-radius: 6px;
 .save-state { margin: 6px 0 0; font-size: 13px; font-weight: 700; color: var(--muted); }
 .save-state.ok { color: var(--ok); }
 .save-state.warn { color: var(--accent-strong); }
-.icon-btn { position: relative; }
-.icon-btn.dirty::after { content: ""; position: absolute; top: 6px; right: 6px; width: 11px; height: 11px; border-radius: 50%; background: #e63329; border: 2px solid var(--bg); }
 
 /* ================================================================== */
 /* SKIN v7 — comics pop / manga noir-blanc-rouge / roman littéraire   */
@@ -3566,7 +3564,7 @@ function markSaved() {
   renderBackupState();
 }
 
-/** Indicateur visible sur l'accueil et la collection + point rouge sur le ☰. */
+/** Indicateur texte visible sur l'accueil et la collection. */
 function renderSaveState() {
   const last = lastBackupAt();
   const dirty = hasUnsavedChanges();
@@ -3584,7 +3582,6 @@ function renderSaveState() {
     el.textContent = text;
     el.className = 'save-state' + (cls ? ' ' + cls : '');
   });
-  document.querySelectorAll('.icon-btn').forEach((el) => el.classList.toggle('dirty', dirty));
 }
 
 function renderBackupState() {
