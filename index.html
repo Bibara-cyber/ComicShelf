@@ -925,6 +925,10 @@ function detectNovelGenre(book) {
 /** Ajoute bibliothèque / héros / genre roman sans perdre les anciens champs. */
 function enrichBook(b) {
   if (!b || typeof b !== 'object') return b;
+  // Migration en place : « The boys. » -> « The boys », mention d'auteurs retirée du sous-titre.
+  if (b.series) b.series = cleanSeriesName(b.series);
+  if (b.title && b.series && norm(b.title) === norm(b.series)) b.title = b.series;
+  if (b.subtitle) b.subtitle = cleanSubtitle(b.subtitle);
   Object.assign(b, normGenreStyle(b.genre, b.style));
   b.library = libraryLabel(b.genre);
   if (b.genre === 'Comics') {
@@ -1145,12 +1149,58 @@ function tidy(s) {
     .trim();
 }
 
+/** Nom de série affichable : sans ponctuation parasite en tête/queue (« The boys. » -> « The boys »). */
+function cleanSeriesName(s) {
+  return tidy(String(s || ''))
+    .replace(/^[\s.,;:!?\-–—/]+/, '')
+    .replace(/[\s.,;:!?\-–—/]+$/, '')
+    .trim();
+}
+
+/**
+ * Mention d'auteurs prise pour un sous-titre par certaines notices
+ * (« / scénario, Garth Ennis ; dessin, Darick Robertson… [et al.] ») :
+ * ce n'est pas un titre de tome, on ne l'affiche ni ne l'enregistre.
+ */
+function isAuthorMention(s) {
+  const raw = String(s || '').trim();
+  if (!raw) return false;
+  const n = norm(raw);
+  if (/\[et al\.?\]/i.test(raw)) return true;
+  if (/^\/\s*(scénario|scenario|dessin|texte|illustrations?|couleurs?|traduction|préface|postface|adaptation)\b/i.test(raw)) return true;
+  const roles = ['scenario', 'dessin', 'illustration', 'illustrations', 'couleur', 'couleurs', 'traduction'];
+  const hits = roles.filter((r) => new RegExp(`\\b${r}\\b`).test(n)).length;
+  return hits >= 2 && /[;\/]/.test(raw);
+}
+
+/** Sous-titre affichable/enregistrable : vide si c'est une mention d'auteurs. */
+function cleanSubtitle(s) {
+  const raw = String(s || '').trim();
+  if (!raw || isAuthorMention(raw)) return '';
+  return tidy(raw.replace(/^\/+\s*/, ''));
+}
+
+/** Forme la plus propre du nom de série parmi les tomes possédés. */
+function cleanestSeriesName(list) {
+  const variants = new Map();
+  for (const b of list || []) {
+    const name = cleanSeriesName(b.series || b.title);
+    if (name) variants.set(name, (variants.get(name) || 0) + 1);
+  }
+  if (!variants.size) return '';
+  return [...variants.entries()].sort(([a, ca], [b, cb]) =>
+    cb - ca || a.length - b.length || a.localeCompare(b, 'fr'))[0][0];
+}
+
 /**
  * Sépare "One Piece - Édition originale - Tome 1" en { series, volume, subtitle }.
  * `allowTrailing` : accepte aussi "Berserk 41" (nombre à la fin). À éviter pour les romans
  * ("Apollo 13", "Catch 22" ne sont pas des tomes).
  */
 function parseTitle(title, subtitle, allowTrailing = true) {
+  // Mention d'auteurs collée au titre ou en sous-titre : jamais un titre de tome.
+  title = String(title || '').split(/\s+\/\s+(?=(?:scénario|scenario|dessin|texte|illustrations?)\b)/i)[0];
+  if (isAuthorMention(subtitle)) subtitle = '';
   const full = subtitle ? `${title} - ${subtitle}` : title;
   const m = VOLUME_RE.exec(full);
 
@@ -1158,23 +1208,23 @@ function parseTitle(title, subtitle, allowTrailing = true) {
     const before = full.slice(0, m.index);
     const after = full.slice(m.index + m[0].length);
     return {
-      series: tidy(before) || tidy(title),
+      series: cleanSeriesName(before) || cleanSeriesName(title),
       volume: Number(m[1]),
-      subtitle: tidy(after),
+      subtitle: cleanSubtitle(after),
     };
   }
 
   const lib = LIBRARY_RE.exec(tidy(full));
-  if (lib) return { series: tidy(lib[1]), volume: Number(lib[2]), subtitle: tidy(lib[3] || '') };
+  if (lib) return { series: cleanSeriesName(lib[1]), volume: Number(lib[2]), subtitle: cleanSubtitle(lib[3] || '') };
 
   if (allowTrailing) {
     const trailing = /^(.*\D)\s+(\d{1,3})$/.exec(tidy(full));
     if (trailing && Number(trailing[2]) <= 200) {
-      return { series: tidy(trailing[1]), volume: Number(trailing[2]), subtitle: '' };
+      return { series: cleanSeriesName(trailing[1]), volume: Number(trailing[2]), subtitle: '' };
     }
   }
 
-  return { series: tidy(title), volume: null, subtitle: tidy(subtitle || '') };
+  return { series: cleanSeriesName(title), volume: null, subtitle: cleanSubtitle(subtitle || '') };
 }
 
 
@@ -1721,7 +1771,7 @@ function bestTitle(raw) {
     ...(raw.altTitles || []),
     raw.subtitle ? `${raw.title} - ${raw.subtitle}` : raw.title,
     raw.title,
-  ].filter(Boolean))];
+  ].filter(Boolean))].filter((t) => !isAuthorMention(t));
   const score = (t) => {
     const n = norm(t);
     let sc = Math.min(n.length, 80);
@@ -1906,6 +1956,7 @@ function hasSeries(book, all) {
 }
 
 function cleanVolumeTitle(s) {
+  if (isAuthorMention(s)) return '';
   const cleaned = tidy(
     String(s || '')
       .replace(/\[[^\]]*\]/g, ' ')
@@ -2003,8 +2054,9 @@ function mergeSeriesItems(book, owned, remote, total) {
   const byVolume = new Map();
   const loose = []; // possédés sans numéro de tome
 
-  for (const item of remote || []) {
-    if (!item || item.volume === null || item.volume === undefined) continue;
+  for (const rawItem of remote || []) {
+    if (!rawItem || rawItem.volume === null || rawItem.volume === undefined) continue;
+    const item = { ...rawItem, subtitle: cleanSubtitle(rawItem.subtitle) };
     const old = byVolume.get(item.volume);
     if (!old || (item.score || 0) > (old.score || 0)) {
       byVolume.set(item.volume, { ...item, owned: null });
@@ -2019,7 +2071,7 @@ function mergeSeriesItems(book, owned, remote, total) {
     if (b.volume !== null && b.volume !== undefined) {
       const item = byVolume.get(b.volume) || { volume: b.volume, subtitle: '', isbn: '', cover: '', source: '' };
       item.owned = b;
-      if (b.subtitle) item.subtitle = b.subtitle;
+      if (cleanSubtitle(b.subtitle)) item.subtitle = cleanSubtitle(b.subtitle);
       if (!item.cover && b.cover) item.cover = b.cover;
       byVolume.set(b.volume, item);
     } else {
@@ -2027,9 +2079,9 @@ function mergeSeriesItems(book, owned, remote, total) {
       const match = isbn && [...byVolume.values()].find((x) => toIsbn13(x.isbn || '') === isbn);
       if (match) {
         match.owned = b;
-        if (b.subtitle) match.subtitle = b.subtitle;
+        if (cleanSubtitle(b.subtitle)) match.subtitle = cleanSubtitle(b.subtitle);
       } else {
-        loose.push({ volume: null, subtitle: b.subtitle || '', isbn: b.isbn || '', cover: b.cover || '', owned: b });
+        loose.push({ volume: null, subtitle: cleanSubtitle(b.subtitle), isbn: b.isbn || '', cover: b.cover || '', owned: b });
       }
     }
   }
@@ -2359,7 +2411,7 @@ function renderSeriesSection(book, container) {
           onclick: () => load(true),
         }, '⟳'),
       ),
-      h('p', { class: 'series-name' }, book.series),
+      h('p', { class: 'series-name' }, cleanSeriesName(book.series)),
     );
     if (loading && !merged) {
       box.append(h('div', { class: 'series-loading' }, h('div', { class: 'spinner' }), 'Recherche des tomes…'));
@@ -2379,7 +2431,7 @@ function renderSeriesSection(book, container) {
     }
     box.append(h('div', { class: 'series-list' }, items.map((item) => {
       const label = item.volume !== null && item.volume !== undefined ? `Tome ${item.volume}` : (item.owned ? item.owned.series : book.series);
-      const sub = item.subtitle && norm(item.subtitle) !== norm(book.series) ? item.subtitle : '';
+      const sub = cleanSubtitle(item.subtitle) && norm(item.subtitle) !== norm(book.series) ? cleanSubtitle(item.subtitle) : '';
       const main = h('span', { class: 'series-row-main' },
         h('b', {}, label),
         sub ? h('span', {}, sub) : null,
@@ -2434,11 +2486,17 @@ function renderSeriesSection(book, container) {
 const FAVORITES_KEY = 'planches:favorites:v1';
 const favFetchTried = new Set();
 
+function normalizeFavoriteEntry(x) {
+  if (!x || !x.genre || !x.series) return null;
+  const series = cleanSeriesName(x.series);
+  if (!series) return null;
+  return { ...x, series, key: `${x.genre}|${norm(series)}` };
+}
 function loadFavoriteEntries() {
   try {
     const data = JSON.parse(localStorage.getItem(FAVORITES_KEY) || '[]');
     if (!Array.isArray(data)) return [];
-    return data.filter((x) => x && x.key && x.genre && x.series);
+    return mergeFavorites([], data);
   } catch { return []; }
 }
 function saveFavoriteEntries(list) {
@@ -2458,11 +2516,11 @@ function toggleFavorite(book) {
   if (entry) {
     entry.fav = !entry.fav;
     entry.genre = book.genre;
-    entry.series = book.series || book.title;
+    entry.series = cleanSeriesName(book.series || book.title);
     entry.updatedAt = now;
     if (entry.fav && !entry.addedAt) entry.addedAt = now;
   } else {
-    list.push({ key, genre: book.genre, series: book.series || book.title, fav: true, addedAt: now, updatedAt: now });
+    list.push({ key, genre: book.genre, series: cleanSeriesName(book.series || book.title), fav: true, addedAt: now, updatedAt: now });
   }
   saveFavoriteEntries(list);
   markUnsaved();
@@ -2472,8 +2530,9 @@ function toggleFavorite(book) {
 /** Fusion des favoris d'une sauvegarde : par série, l'entrée la plus récente gagne. */
 function mergeFavorites(local, remote) {
   const map = new Map();
-  for (const x of [...(remote || []), ...(local || [])]) {
-    if (!x || !x.key || !x.genre || !x.series) continue;
+  for (const raw of [...(remote || []), ...(local || [])]) {
+    const x = normalizeFavoriteEntry(raw);
+    if (!x) continue;
     const old = map.get(x.key);
     if (!old || (x.updatedAt || 0) >= (old.updatedAt || 0)) map.set(x.key, x);
   }
@@ -2619,7 +2678,7 @@ function wishlistKeyFor(x) {
 
 function normalizeWishlistEntry(x) {
   if (!x || typeof x !== 'object') return null;
-  const series = String(x.series || x.title || '').trim();
+  const series = cleanSeriesName(x.series || x.title || '');
   if (!series) return null;
   const volume = x.volume !== null && x.volume !== undefined && x.volume !== '' && Number.isFinite(Number(x.volume))
     ? Number(x.volume) : null;
@@ -2628,7 +2687,7 @@ function normalizeWishlistEntry(x) {
     genre: GENRES.includes(x.genre) ? x.genre : 'Comics',
     series,
     volume,
-    title: String(x.title || '').trim(),
+    title: cleanSubtitle(x.title || ''),
     isbn: toIsbn13(x.isbn || '') || '',
     cover: String(x.cover || ''),
     authors: Array.isArray(x.authors) ? x.authors.map(String) : [],
@@ -2708,7 +2767,7 @@ function toggleWishlist(candidate) {
   if (entry) {
     entry.wished = !entry.wished;
     entry.genre = cand.genre;
-    entry.series = cand.series;
+    entry.series = cleanSeriesName(cand.series);
     entry.volume = cand.volume;
     if (cand.title) entry.title = cand.title;
     if (cand.isbn) entry.isbn = cand.isbn;
@@ -2951,7 +3010,7 @@ function byVolume(a, b) {
 function seriesRows(books, prefix) {
   const map = new Map();
   for (const b of books) {
-    const key = (b.series || b.title).trim().toLowerCase();
+    const key = norm(b.series || b.title);
     if (!map.has(key)) map.set(key, []);
     map.get(key).push(b);
   }
@@ -2959,7 +3018,7 @@ function seriesRows(books, prefix) {
   const singles = [];
   for (const [key, list] of [...map.entries()].sort(([a], [b]) => a.localeCompare(b, 'fr'))) {
     if (list.length === 1 && list[0].volume === null) singles.push(list[0]);
-    else rows.push({ kind: 'series', key: `${prefix}:${key}`, series: list[0].series || list[0].title, books: [...list].sort(byVolume) });
+    else rows.push({ kind: 'series', key: `${prefix}:${key}`, series: cleanestSeriesName(list), books: [...list].sort(byVolume) });
   }
   if (singles.length) {
     rows.push({
@@ -3192,9 +3251,9 @@ function bookTile(b, withCaption) {
     coverEl(b.cover, b.title),
     b.volume !== null && b.volume !== undefined ? h('span', { class: 'badge' }, `#${b.volume}`) : null,
     withCaption === 'sub'
-      ? h('span', { class: 'caption' }, b.subtitle || '')
+      ? h('span', { class: 'caption' }, cleanSubtitle(b.subtitle))
       : withCaption
-        ? h('span', { class: 'caption' }, `${b.series}${b.volume !== null && b.volume !== undefined ? ' #' + b.volume : ''}`, b.subtitle ? h('small', { class: 'cap-sub' }, b.subtitle) : null)
+        ? h('span', { class: 'caption' }, `${cleanSeriesName(b.series)}${b.volume !== null && b.volume !== undefined ? ' #' + b.volume : ''}`, cleanSubtitle(b.subtitle) ? h('small', { class: 'cap-sub' }, cleanSubtitle(b.subtitle)) : null)
         : null,
   );
 }
@@ -3707,7 +3766,7 @@ function renderForm() {
     const tome = s.volumeText ? ` · Tome ${s.volumeText}` : '';
     body.append(
       h('h2', { class: 'sum-title' }, `${d.series || d.title}${tome}`),
-      ...(d.subtitle ? [h('div', { class: 'sum-sub' }, d.subtitle)] : []),
+      ...(cleanSubtitle(d.subtitle) ? [h('div', { class: 'sum-sub' }, cleanSubtitle(d.subtitle))] : []),
       h('div', { class: 'meta' }, [(d.authors || []).join(', '), d.publisher, (d.publishedDate || '').slice(0, 4)].filter(Boolean).join('  ·  ') || `ISBN ${d.isbn}`),
       h(
         'div',
@@ -3818,7 +3877,7 @@ function saveForm(thenScan) {
   if (!s) return;
   const d = s.draft;
 
-  const series = d.series.trim() || d.title.trim();
+  const series = cleanSeriesName(d.series) || cleanSeriesName(d.title);
   if (!series) {
     alert('Indique au moins le titre ou le nom de la série.');
     return;
@@ -3828,7 +3887,7 @@ function saveForm(thenScan) {
     ...d,
     series,
     title: d.title.trim() || series,
-    subtitle: d.subtitle.trim(),
+    subtitle: cleanSubtitle(d.subtitle),
     volume: digits ? Number(digits) : null,
     style: d.style || '',
     updatedAt: Date.now(),
@@ -3904,7 +3963,7 @@ function renderDetail() {
       book.volume !== null ? h('span', { class: 'tag' }, `Tome ${book.volume}`) : null,
     ),
     h('h2', { class: 'detail-title' }, book.series),
-    book.subtitle ? h('p', { class: 'detail-sub' }, book.subtitle) : null,
+    cleanSubtitle(book.subtitle) ? h('p', { class: 'detail-sub' }, cleanSubtitle(book.subtitle)) : null,
     info.length
       ? h('div', { class: 'info' }, info.map(([k, v]) => h('div', {}, h('b', {}, k), h('span', {}, v))))
       : null,
