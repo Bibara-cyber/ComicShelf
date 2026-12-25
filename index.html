@@ -1554,11 +1554,13 @@ async function fromExcalibur(isbn) {
 /* ------------------------------------------------------------------ */
 
 async function fromOpenLibrary(isbn) {
+  const ten = isbn13to10(isbn);
+  const keys = ten ? `ISBN:${isbn},ISBN:${ten}` : `ISBN:${isbn}`;
   const { data, fail } = await fetchJson(
-    `https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`,
+    `https://openlibrary.org/api/books?bibkeys=${keys}&format=json&jscmd=data`,
   );
   if (fail) return { raw: null, status: fail };
-  const v = data && data[`ISBN:${isbn}`];
+  const v = data && (data[`ISBN:${isbn}`] || (ten && data[`ISBN:${ten}`]));
   if (!v || !v.title) return { raw: null, status: 'introuvable' };
   return {
     status: 'ok',
@@ -1597,16 +1599,26 @@ function googleRaw(v) {
 }
 
 async function fromGoogleBooks(isbn) {
-  const { data, fail } = await fetchJson(
+  const ten = isbn13to10(isbn);
+  // On ne garde que la fiche dont l'ISBN correspond vraiment (pas une autre édition)
+  const exactOf = (data) =>
+    ((data && data.items) || []).find((it) =>
+      ((it.volumeInfo && it.volumeInfo.industryIdentifiers) || []).some(
+        (x) => cleanIsbn(x.identifier) === isbn || (ten && cleanIsbn(x.identifier) === ten),
+      ),
+    );
+  let { data, fail } = await fetchJson(
     `https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}&maxResults=5`,
   );
   if (fail) return { raw: null, status: fail };
-  const items = (data && data.items) || [];
-  const ten = isbn13to10(isbn);
-  // On ne garde que la fiche dont l'ISBN correspond vraiment (pas une autre édition)
-  const exact = items.find((it) =>
-    ((it.volumeInfo && it.volumeInfo.industryIdentifiers) || []).some((x) => x.identifier === isbn || x.identifier === ten),
-  );
+  let exact = exactOf(data);
+  if (!exact) {
+    // Éditions presse/kiosque : parfois indexées sans le champ isbn:, mais avec l'ISBN en identifiant
+    ({ data, fail } = await fetchJson(
+      `https://www.googleapis.com/books/v1/volumes?q=${isbn}&maxResults=10&printType=books`,
+    ));
+    if (!fail) exact = exactOf(data);
+  }
   const v = (exact || {}).volumeInfo;
   if (!v || !v.title) return { raw: null, status: 'introuvable' };
   return { raw: googleRaw(v), status: 'ok' };
@@ -3643,6 +3655,45 @@ const EMPTY = {
 
 let formState = null;
 
+/** Éditeur d'après le préfixe ISBN, quand il est certain (éditions presse souvent absentes des bases).
+ *  Panini publie comics ET mangas : on pré-remplit l'éditeur, pas la bibliothèque. */
+const ISBN_PUBLISHER_PREFIXES = [
+  ['97828094', 'Panini'],
+  ['97910391', 'Panini'],
+];
+function publisherFromIsbn(isbn) {
+  const code = cleanIsbn(isbn);
+  const hit = ISBN_PUBLISHER_PREFIXES.find(([prefix]) => code.startsWith(prefix));
+  return hit ? hit[1] : '';
+}
+
+/** Brouillon d'ajout manuel pour un ISBN valide introuvable en ligne : ISBN + éditeur pré-remplis. */
+function manualDraft(isbn, genre, style) {
+  return {
+    ...EMPTY,
+    isbn: isbn || '',
+    genre,
+    style,
+    publisher: publisherFromIsbn(isbn),
+    hero: genre === 'Comics' ? 'Autres héros' : '',
+  };
+}
+
+/** Classe un brouillon manuel d'après ce que Remi saisit (série/sous-titre), sans écraser un choix fait à la main. */
+function classifyManualDraft(d) {
+  const text = pad([d.series, d.subtitle].filter(Boolean).join(' '));
+  if (!text.trim()) return;
+  if (hasAny(text, MANGA_WORDS)) {
+    d.genre = 'Manga';
+    if (!STYLES.Manga.includes(d.style)) d.style = '';
+  } else if (hasAny(text, MARVEL_WORDS) || hasAny(text, DC_WORDS) || hasAny(text, ['marvel', 'dc comics'])) {
+    d.genre = 'Comics';
+    d.style = guessComicStyle(d.publisher, `${d.series} ${d.subtitle}`, '', d.collection || '');
+  }
+  if (d.genre === 'Comics') d.hero = detectHero({ ...d, hero: '' });
+  enrichBook(d);
+}
+
 async function openForm({ isbn } = {}) {
   const duplicate = isbn ? books.find((b) => b.isbn === isbn) : null;
   const startGenre = view === 'coll' ? genreFilter : 'Comics';
@@ -3679,7 +3730,7 @@ async function runLookup(state, fresh) {
     state.volumeText = draft.volume !== null ? String(draft.volume) : '';
   } else {
     state.found = false;
-    state.draft = { ...EMPTY, isbn: state.isbn, genre: state.draft.genre, style: state.draft.style };
+    state.draft = manualDraft(state.isbn, state.draft.genre, state.draft.style);
   }
   state.loading = false;
   applyTheme(state.draft.genre);
@@ -3693,10 +3744,11 @@ function closeForm() {
   applyTheme(bk && !$('detail').hidden ? bk.genre : currentThemeGenre());
 }
 
-function textField(value, placeholder, onInput, attrs) {
+function textField(value, placeholder, onInput, attrs, onChange) {
   const input = h('input', { class: 'field', type: 'text', placeholder, autocomplete: 'off', ...attrs });
   input.value = value;
   input.addEventListener('input', () => onInput(input.value));
+  if (onChange) input.addEventListener('change', () => onChange(input.value));
   return input;
 }
 
@@ -3727,9 +3779,13 @@ function renderForm() {
         { class: `banner${s.found ? '' : ' warn'}` },
         s.found
           ? 'Livre trouvé ✓'
-          : 'Aucun résultat',
+          : `Introuvable en ligne (ISBN ${s.isbn}) — ajoute-le à la main ci-dessous`,
         !s.found && s.isbn
           ? h('button', { type: 'button', onclick: () => runLookup(s, true) }, '🔄 Réessayer la recherche')
+          : null,
+        !s.found && s.isbn ? h('br') : null,
+        !s.found && s.isbn
+          ? h('button', { type: 'button', onclick: () => searchBook(s.isbn, '') }, 'Chercher le livre sur le web')
           : null,
       ),
     );
@@ -3854,13 +3910,13 @@ function renderForm() {
       d.genre === 'Manga' ? 'Saga' : d.genre === 'Comics' ? 'Série' : 'Titre',
     ),
   );
-  body.append(textField(d.series, 'Titre', (v) => { d.series = v; if (d.genre === 'Comics' && !d.hero) d.hero = detectHero(d); }));
+  body.append(textField(d.series, 'Titre', (v) => { d.series = v; }, null, () => { classifyManualDraft(d); renderForm(); }));
 
   body.append(h('label', { class: 'lbl' }, 'Tome'));
   body.append(textField(s.volumeText, 'Tome', (v) => (s.volumeText = v), { inputmode: 'numeric' }));
 
   body.append(h('label', { class: 'lbl' }, 'Titre du tome'));
-  body.append(textField(d.subtitle, 'Titre du tome', (v) => (d.subtitle = v)));
+  body.append(textField(d.subtitle, 'Titre du tome', (v) => (d.subtitle = v), null, () => { classifyManualDraft(d); renderForm(); }));
 
   body.append(
     h('div', { class: 'meta' }, `ISBN ${d.isbn || '—'}${d.publisher ? `  ·  ${d.publisher}` : ''}`),
@@ -3892,6 +3948,10 @@ function saveForm(thenScan) {
     style: d.style || '',
     updatedAt: Date.now(),
   };
+  if (data.genre === 'Comics' && (!data.style || data.style === 'Autre')) {
+    data.style = guessComicStyle(data.publisher, `${data.series} ${data.subtitle}`, '', data.collection || '');
+    data.hero = detectHero({ ...data, hero: '' });
+  }
   enrichBook(data);
 
   books = [...books, { ...data, id: newId(), addedAt: Date.now(), updatedAt: Date.now() }];
