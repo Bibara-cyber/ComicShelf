@@ -115,6 +115,8 @@ input, textarea { font: inherit; color: var(--text); }
 .banner { background: var(--card); border-radius: 12px; padding: 12px; margin-bottom: 12px; font-size: 14px; line-height: 1.4; }
 .banner.warn { border: 1px solid var(--accent); }
 .banner button { color: var(--accent); font-weight: 700; margin-top: 6px; padding: 0; }
+.banner button:disabled { opacity: .55; }
+.ocr-text { color: var(--muted); font-size: 12px; line-height: 1.45; margin-top: 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 .form-cover { display: flex; justify-content: center; margin: 8px 0; }
 .form-cover .cover { width: 150px; }
@@ -3752,6 +3754,214 @@ function textField(value, placeholder, onInput, attrs, onChange) {
   return input;
 }
 
+
+/* OCR-COVER-BEGIN */
+/** Lecture de couverture par photo (ISBN introuvable en ligne, éditions presse).
+ *  Tesseract.js n'est chargé qu'au premier toucher du bouton, jamais au chargement de la page. */
+let tesseractLoad = null;
+function loadTesseract() {
+  if (window.Tesseract) return Promise.resolve(window.Tesseract);
+  if (!tesseractLoad) {
+    tesseractLoad = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+      script.onload = () => (window.Tesseract ? resolve(window.Tesseract) : reject(new Error('OCR indisponible')));
+      script.onerror = () => { tesseractLoad = null; reject(new Error('OCR indisponible')); };
+      document.head.append(script);
+    });
+  }
+  return tesseractLoad;
+}
+
+const COVER_SMALL_WORDS = ['de', 'des', 'du', 'la', 'le', 'les', 'et', 'à', 'au', 'aux', 'en', 'sur', 'the', 'of', 'and'];
+/** « MARVEL LES ANNÉES 2000 » -> « Marvel les Années 2000 » ; un texte déjà en casse mixte est gardé tel quel. */
+function titleCaseCover(s) {
+  const raw = String(s || '').trim().replace(/\s+/g, ' ');
+  if (!raw) return '';
+  const letters = raw.replace(/[^A-Za-zÀ-ÿ]/g, '');
+  const upper = letters.replace(/[^A-ZÀ-Þ]/g, '').length;
+  if (!letters || upper / letters.length < 0.7) return raw;
+  return raw.toLowerCase().split(' ').map((w, i) => {
+    if (i > 0 && COVER_SMALL_WORDS.includes(w)) return w;
+    return w.replace(/(^|[-'’])([a-zà-ÿ])/g, (m, sep, c) => sep + c.toUpperCase());
+  }).join(' ');
+}
+
+function coverEditDistance(a, b) {
+  const dp = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+  }
+  return dp[a.length][b.length];
+}
+/** Mot présent dans le texte OCR, en tolérant une petite erreur de lecture sur les mots longs. */
+function coverHasWord(normalized, word) {
+  if (` ${normalized} `.includes(` ${word} `)) return true;
+  if (word.length < 7) return false;
+  return normalized.split(' ').some((tok) => Math.abs(tok.length - word.length) <= 1 && coverEditDistance(tok, word) <= 1);
+}
+
+/**
+ * Extrait série / titre du tome / numéro depuis le texte lu sur une couverture.
+ * Heuristiques prudentes : rien n'est inventé, l'incertain reste vide et Remi corrige.
+ */
+function parseCoverOcr(text) {
+  const rawLines = String(text || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const publisherOnly = ['panini', 'panini comics', 'panini manga', 'marvel', 'dc', 'dc comics', 'urban comics', 'kana', 'kurokawa', 'pika', 'glenat', 'glénat', 'delcourt', 'dargaud', 'dupuis', 'casterman', 'gallimard', 'pocket', 'j ai lu', 'flammarion', 'hachette', 'ki oon', 'kioon', 'soleil', 'bamboo'];
+  let volume = null;
+  const lines = [];
+  for (const raw of rawLines) {
+    const n = norm(raw);
+    if (!n) continue;
+    if (/isbn|www\.|https?:/.test(n)) continue;
+    if (/^\d{1,3}[.,]\d{2}\s*(€|eur)?$/.test(raw)) continue; // prix
+    if (publisherOnly.includes(n)) continue;
+    const letters = (raw.match(/[A-Za-zÀ-ÿ]/g) || []).length;
+    if (letters < 2 && !/^\d{1,3}$/.test(raw)) continue; // bruit OCR
+    lines.push(raw.replace(/[|_~^]+/g, ' ').replace(/\s+/g, ' ').trim());
+  }
+  const allNorm = norm(rawLines.join(' ')); // inclut les lignes éditeur (« MARVEL » seul) pour la détection
+
+  // Numéro de tome : « tome 3 », « vol. 3 », « n°3 », ligne seule, ou nombre en fin de ligne.
+  const explicit = /\b(?:tome|vol|volume|numero|n)\s*0*(\d{1,3})\b/.exec(allNorm);
+  if (explicit) volume = Number(explicit[1]);
+  if (volume === null) {
+    const alone = lines.find((l) => /^\d{1,3}$/.test(l));
+    if (alone) volume = Number(alone);
+  }
+  const cleaned = lines
+    .filter((l) => !/^\d{1,3}$/.test(l))
+    .map((l) => l.replace(/\b(?:tome|vol\.?|volume|n[°ºo]?)\s*0*\d{1,3}\b/gi, ' ').replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
+  // Éditeur collé en fin de ligne (« DEMON SLAYER 12 KANA ») : retiré, ce n'est pas un titre.
+  const stripPublisher = (l) => {
+    let out = l;
+    for (const p of publisherOnly) {
+      const re = new RegExp(`\\s+${p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
+      if (norm(out).endsWith(` ${p}`)) out = out.replace(re, '').trim();
+    }
+    return out;
+  };
+  const usable = cleaned.map(stripPublisher).filter((l) => (l.match(/[A-Za-zÀ-ÿ]/g) || []).length >= 2);
+  if (volume === null && usable.length) {
+    const last = usable[usable.length - 1];
+    const trailing = /^(.*\D)\s+(\d{1,3})$/.exec(last);
+    const known = hasAny(pad(last), MANGA_WORDS) || hasAny(pad(last), MARVEL_WORDS) || hasAny(pad(last), DC_WORDS);
+    if (trailing && Number(trailing[2]) <= 200 && (known || usable.length === 1)) {
+      volume = Number(trailing[2]);
+      usable[usable.length - 1] = trailing[1].trim();
+    }
+  }
+
+  // Collection presse connue : « Marvel les années 2000 - La Renaissance », tome = héros en couverture.
+  if (coverHasWord(allNorm, 'marvel') && coverHasWord(allNorm, 'renaissance')) {
+    let subtitle = '';
+    const aliases = HEROES.Marvel.flatMap(([name, list]) => list.map((a) => [name, a]))
+      .sort((a, b) => b[1].length - a[1].length);
+    for (const [name, alias] of aliases) {
+      if (hasAny(pad(allNorm), [alias])) { subtitle = name; break; }
+    }
+    return { series: 'Marvel - La Renaissance', subtitle, volume };
+  }
+
+  if (!usable.length) return { series: '', subtitle: '', volume };
+  const series = cleanSeriesName(titleCaseCover(usable[0]));
+  const subtitle = usable.length > 1 ? cleanSubtitle(titleCaseCover(usable[1])) : '';
+  return { series, subtitle: norm(subtitle) === norm(series) ? '' : subtitle, volume };
+}
+/* OCR-COVER-END */
+
+/** Photo -> image OCR (contraste renforcé) + couverture compressée à stocker avec la fiche. */
+async function prepareCoverPhoto(file) {
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  } catch {
+    bitmap = await new Promise((resolve, reject) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image illisible')); };
+      img.src = url;
+    });
+  }
+  const w = bitmap.width || bitmap.naturalWidth;
+  const hgt = bitmap.height || bitmap.naturalHeight;
+  if (!w || !hgt) throw new Error('image illisible');
+  const draw = (maxW) => {
+    const scale = Math.min(1, maxW / w);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(w * scale));
+    canvas.height = Math.max(1, Math.round(hgt * scale));
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    return canvas;
+  };
+  // Couverture stockée : ~360 px de large, qualité réduite jusqu'à rester légère pour la sauvegarde.
+  let cover = '';
+  for (const [maxW, quality] of [[360, 0.72], [320, 0.62], [260, 0.55]]) {
+    cover = draw(maxW).toDataURL('image/jpeg', quality);
+    if (cover.length <= 90000) break;
+  }
+  if (cover.length > 140000) cover = ''; // trop lourde : on garde l'OCR, pas la photo
+  // Image OCR : plus grande, niveaux de gris + contraste.
+  const ocrCanvas = draw(1600);
+  const ctx = ocrCanvas.getContext('2d');
+  const pixels = ctx.getImageData(0, 0, ocrCanvas.width, ocrCanvas.height);
+  const data = pixels.data;
+  for (let i = 0; i < data.length; i += 4) {
+    const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+    const v = Math.max(0, Math.min(255, (gray - 128) * 1.35 + 128));
+    data[i] = data[i + 1] = data[i + 2] = v;
+  }
+  ctx.putImageData(pixels, 0, 0);
+  const ocrBlob = await new Promise((resolve) => ocrCanvas.toBlob(resolve, 'image/jpeg', 0.88));
+  if (bitmap.close) bitmap.close();
+  return { cover, ocrBlob };
+}
+
+function pickCoverPhoto(state) {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'image/*';
+  input.setAttribute('capture', 'environment');
+  input.addEventListener('change', async () => {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    state.ocrBusy = true;
+    state.ocrError = '';
+    renderForm();
+    try {
+      const [{ cover, ocrBlob }, Tesseract] = await Promise.all([prepareCoverPhoto(file), loadTesseract()]);
+      if (!ocrBlob) throw new Error('image illisible');
+      const result = await Promise.race([
+        Tesseract.recognize(ocrBlob, 'fra'),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('lecture trop longue')), 120000)),
+      ]);
+      if (formState !== state) return;
+      const text = (result && result.data && result.data.text) || '';
+      state.ocrText = text.trim();
+      const parsed = parseCoverOcr(text);
+      const d = state.draft;
+      if (parsed.series && !d.series) d.series = parsed.series;
+      if (parsed.subtitle && !d.subtitle) d.subtitle = parsed.subtitle;
+      if (parsed.volume !== null && !state.volumeText) state.volumeText = String(parsed.volume);
+      if (cover && !d.cover) { d.cover = cover; d.coverSource = 'Photo de la couverture'; }
+      if (!d.title) d.title = d.series;
+      classifyManualDraft(d);
+      if (!parsed.series && !parsed.subtitle) state.ocrError = 'Texte de la couverture illisible — remplis à la main ci-dessous.';
+    } catch {
+      if (formState === state) state.ocrError = 'Lecture de la couverture impossible — remplis à la main ci-dessous.';
+    } finally {
+      if (formState === state) { state.ocrBusy = false; renderForm(); }
+    }
+  });
+  input.click();
+}
+
+
 function renderForm() {
   const s = formState;
   const body = $('form-body');
@@ -3787,6 +3997,11 @@ function renderForm() {
         !s.found && s.isbn
           ? h('button', { type: 'button', onclick: () => searchBook(s.isbn, '') }, 'Chercher le livre sur le web')
           : null,
+        !s.found && s.isbn ? h('br') : null,
+        !s.found && s.isbn
+          ? h('button', { type: 'button', disabled: !!s.ocrBusy, onclick: () => pickCoverPhoto(s) }, s.ocrBusy ? 'Lecture de la couverture…' : '📷 Photographier la couverture')
+          : null,
+        s.ocrError ? h('div', {}, s.ocrError) : null,
       ),
     );
   }
@@ -3926,6 +4141,7 @@ function renderForm() {
     h('button', { class: 'btn-main', type: 'button', onclick: () => saveForm(false) }, 'Ajouter à ma collection'),
     h('button', { class: 'btn-outline', type: 'button', onclick: () => saveForm(true) }, 'Ajouter et scanner le suivant'),
   );
+  if (s.ocrText) body.append(h('div', { class: 'ocr-text' }, `Texte lu sur la couverture :\n${s.ocrText}`));
 }
 
 function saveForm(thenScan) {
